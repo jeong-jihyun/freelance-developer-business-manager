@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>프리랜서 개발자 사업 체크</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--ln:#e4e7ec;--ac:#2f6fed;--ac2:#e8f0ff;--ok:#12805c;--wn:#b54708;--wb:#fff4e5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101319;--card:#1a1f27;--tx:#eef1f5;--mu:#98a2b3;--ln:#2b323d;--ac:#6c9bff;--ac2:#1f2b45;--ok:#4fd1a1;--wn:#f5b361;--wb:#3a2a14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101319;--card:#1a1f27;--tx:#eef1f5;--mu:#98a2b3;--ln:#2b323d;--ac:#6c9bff;--ac2:#1f2b45;--ok:#4fd1a1;--wn:#f5b361;--wb:#3a2a14;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding-bottom:76px}
+main{max-width:560px;margin:0 auto;padding:16px 14px}
+h1{font-size:19px;margin:0 0 2px}h2{font-size:15px;margin:18px 0 8px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.row:last-child{border-bottom:0}
+.row label{flex:1;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin-top:1px;accent-color:var(--ac);flex:none}
+input[type=text],input[type=number],input[type=month]{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.done{color:var(--mu);text-decoration:line-through}
+.hint{display:block;color:var(--mu);font-size:12px}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--ac2);color:var(--ac);white-space:nowrap}
+.pill.w{background:var(--wb);color:var(--wn)}
+.btn{border:0;background:var(--ac);color:#fff;padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn.g{background:var(--ac2);color:var(--ac)}.btn.d{background:var(--wb);color:var(--wn)}
+.bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok)}
+.kv{display:flex;justify-content:space-between;padding:5px 0}.kv b{font-variant-numeric:tabular-nums}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.nav b{font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:flex;gap:8px;margin-top:8px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs button{flex:1;border:0;background:none;color:var(--mu);padding:10px 2px;font:inherit;font-size:12px;cursor:pointer}
+nav.tabs button b{display:block;font-size:18px;font-weight:400}
+nav.tabs button.on{color:var(--ac);font-weight:600}
+.note{font-size:12px;color:var(--mu);margin-top:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal span{font-size:12px;color:var(--mu);padding:4px 0}
+.day{position:relative;border:0;background:none;color:var(--tx);padding:9px 0;border-radius:8px;font:inherit;cursor:pointer}
+.day.td{background:var(--ac2);color:var(--ac);font-weight:600}.day.sl{outline:2px solid var(--ac)}
+.day u{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:var(--wn)}
+textarea,select{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:8px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.kv b{text-align:right}
+.fl{display:block;margin-bottom:8px}.fl span{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+.sbar{display:flex;height:12px;border-radius:9px;overflow:hidden;margin:8px 0 10px;background:var(--ln)}.sbar i{display:block;height:100%}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won=n=>Math.round(n||0).toLocaleString("ko-KR")+"원";
+const ymOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+const KEY="fl-biz-v1";
+let S={tasks:{},start:{},clients:[],exp:[],mails:[],up:0},tab="month",ym=ymOf(new Date()),cal=ymOf(new Date()),sel=null,busy=false,draft="",dcl="",yr=new Date().getFullYear(),del=null;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+
+const TABS=[["month","🗓️","이번 달"],["plan","📌","일정"],["cli","🏢","업체"],["led","📊","정산"],["mail","✉️","메일"],["tax","🧮","세금"]];
+const MON=[["inv","세금계산서 발행","공급일 다음 달 10일까지 · 지연 시 가산세"],["vat","매출의 9% 부가세 별도 적립","전용 계좌 자동이체 권장"],["exp","경비 증빙 정리","사업용 카드 내역·영수증·세금계산서 파일 보관"],["ins","국민연금·건강보험 납부 확인","자동이체 설정 · 미납 가산금 주의"],["up","노란우산공제 납입","월 최대 100만원 · 소득공제 최대 500만원"]];
+const START=[["reg","홈택스 사업자등록","업종 722000 · 일반과세자(필수)"],["acc","사업용 통장 개설","개인 통장과 분리"],["card","사업용 신용카드 홈택스 등록","카드 내역 자동 집계"],["notice","원청사에 사업자번호 통보","3.3% 원천징수 → 세금계산서 방식 전환"],["umb","노란우산공제 가입","등록 직후 가입 권장"],["hi","건강보험 지역전환 확인","임의계속가입은 퇴직 후 2개월 이내"],["book","간편장부 방식 준비","수입·비용 직접 기록 · IT 프리랜서 권장"],["auto","4대보험 자동이체 설정","납부 누락 방지"]];
+const CK=[["c1","사업자번호·상호·업태/종목 통보"],["c2","3.3% → 세금계산서 청구 전환 요청"],["c3","원청 회계시스템 거래처 등록 요청"],["k1","계약: 공급가액 + VAT 10% 별도 명시"],["k2","계약: 지식재산권 귀속"],["k3","계약: 하자보수 기간(통상 1~3개월)"],["k4","계약: 중도 해지·기성고 정산 기준"],["k5","계약: 대금 지급일·지연 이자"],["k6","계약: NDA 범위와 기간"],["k7","계약: 재하도급 가능 여부"]];
+const EV=[[1,25,"부가세 2기 확정신고·납부","전년 7~12월 매출 · 홈택스"],[4,30,"종합소득세 준비","3~4월 경비 증빙 수집·세무사 상담"],[5,31,"종합소득세 신고·납부","5/1~5/31 · 성실신고자는 6/30"],[7,25,"부가세 1기 확정신고·납부","1~6월 매출 · 홈택스"],[8,31,"건강보험료 정산 확인","7~8월 전년 소득 기준 재산정"],[11,30,"종합소득세 중간예납","전년 납부세액의 50% 선납"],[12,31,"연간 비용 마감","올해 처리할 경비 연내 정리"]];
+
+let tm,ref=null;
+function save(){S.up=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(push,800)}
+async function push(){if(ref){try{await ref.set({json:JSON.stringify(S),up:S.up})}catch(e){}}}
+(async()=>{try{if(!window.claude)return;const [u,db]=await Promise.all([claude.use("user"),claude.use("db")]);if(!u||!db)return;const id=await u.id();if(!id)return;ref=db.collection("data/users/"+id).doc("state");const s=await ref.get();if(s.exists){const d=s.data();if(d&&d.up>S.up){S=Object.assign(S,JSON.parse(d.json));try{localStorage.setItem(KEY,d.json)}catch(e){}render()}}else if(S.up)push()}catch(e){}})();
+
+const cl=id=>S.clients.find(c=>c.id===id);
+const mrec=(c,m)=>(c.m=c.m||{},c.m[m]=c.m[m]||{amt:0,inv:0,paid:0});
+const sales=pre=>S.clients.reduce((a,c)=>a+Object.entries(c.m||{}).filter(([k])=>k.startsWith(pre)).reduce((b,[,v])=>b+(+v.amt||0),0),0);
+const chk=(on,a,attrs,t,h)=>`<div class="row"><label><input type="checkbox" ${on?"checked":""} data-a="${a}" ${attrs}><span class="${on?"done":""}">${t}${h?`<span class="hint">${h}</span>`:""}</span></label></div>`;
+
+function vMonth(){
+  const [y,m]=ym.split("-").map(Number),t=S.tasks[ym]||{},tot=S.clients.reduce((a,c)=>a+(+mrec(c,ym).amt||0),0);
+  const dn=MON.filter(x=>t[x[0]]).length;
+  let h=`<div class="nav"><button class="btn g" data-a="mv" data-v="-1">‹</button><b>${y}년 ${m}월</b><button class="btn g" data-a="mv" data-v="1">›</button></div>
+<div class="card"><div class="kv"><span>이번 달 공급가액</span><b>${won(tot)}</b></div><div class="kv"><span>부가세(10%)</span><b>${won(tot*.1)}</b></div><div class="kv"><span>별도 적립 권장(9%)</span><b>${won(tot*.09)}</b></div></div>
+<h2>매월 루틴 <span class="pill">${dn}/${MON.length}</span></h2><div class="card">${MON.map(x=>chk(t[x[0]],"tk",`data-k="${x[0]}"`,x[1],x[2])).join("")}</div>
+<h2>업체 요청·청구</h2>`;
+  if(!S.clients.length)h+=`<div class="card sub">‘업체’ 탭에서 원청사를 추가하면 월별 청구·입금을 여기서 체크할 수 있어요.</div>`;
+  S.clients.forEach(c=>{const r=mrec(c,ym);h+=`<div class="card"><b>${esc(c.name)}</b> <span class="pill w">발행 기한 ${m===12?y+1:y}-${String(m%12+1).padStart(2,"0")}-10</span>
+<div class="f"><input type="text" class="num" inputmode="numeric" placeholder="공급가액(원)" value="${fm(r.amt)}" data-a="amt" data-id="${c.id}"></div>
+${chk(r.inv,"cm",`data-id="${c.id}" data-k="inv"`,"세금계산서 발행 완료")}${chk(r.paid,"cm",`data-id="${c.id}" data-k="paid"`,"입금 확인",r.amt?`입금 예정 ${won(r.amt*1.1)} (VAT 포함)`:"")}</div>`});
+  return h;
+}
+function vPlan(){
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const ev=EV.map(([m,d,t,s])=>{let x=new Date(t0.getFullYear(),m-1,d);if(x<t0)x=new Date(t0.getFullYear()+1,m-1,d);return{x,t,s,n:Math.round((x-t0)/864e5)}}).sort((a,b)=>a.x-b.x);
+  const dn=START.filter(x=>S.start[x[0]]).length;
+  return calHTML()+`<h2>다가오는 일정</h2><div class="card">${ev.map(e=>`<div class="row"><div style="flex:1"><b>${e.t}</b><span class="hint">${e.x.getMonth()+1}/${e.x.getDate()} · ${e.s}</span></div><span class="pill ${e.n<=30?"w":""}">D-${e.n}</span></div>`).join("")}</div>
+<h2>시작 체크리스트 <span class="pill">${dn}/${START.length}</span></h2><div class="card">${START.map(x=>chk(S.start[x[0]],"st",`data-k="${x[0]}"`,x[1],x[2])).join("")}</div>
+<p class="note">장부 신고는 간편장부, 절세 순서는 노란우산공제 → IRP·연금저축 → 필요경비 최대화가 기본이에요.</p>`;
+}
+const pad=n=>String(n).padStart(2,"0");
+function evOn(y,m,d){const L=[];EV.forEach(e=>{if(e[0]===m&&e[1]===d)L.push("📌 "+e[2])});if(d===10&&S.clients.length)L.push("🧾 세금계산서 발행 기한(전월 공급분)");const k=y+"-"+pad(m)+"-"+pad(d);S.mails.forEach(x=>{if(x.due===k&&!x.done)L.push("✉️ "+x.title+(x.client?" · "+x.client:""))});return L}
+function calHTML(){const [y,m]=cal.split("-").map(Number),f=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),td=new Date(),tk=ymOf(td)===cal?td.getDate():0;let c="";for(let i=0;i<f;i++)c+="<i></i>";for(let d=1;d<=n;d++){c+=`<button class="day${d===tk?" td":""}${sel===d?" sl":""}" data-a="dsel" data-v="${d}">${d}${evOn(y,m,d).length?"<u></u>":""}</button>`}const L=sel?evOn(y,m,sel):[];return `<div class="nav"><button class="btn g" data-a="cv" data-v="-1">‹</button><b>${y}년 ${m}월</b><button class="btn g" data-a="cv" data-v="1">›</button></div><div class="card"><div class="cal">${"일월화수목금토".split("").map(x=>`<span>${x}</span>`).join("")}${c}</div>${sel?`<div class="sub" style="margin:8px 0 0"><b>${m}/${sel}</b>${L.length?L.map(x=>`<div>${esc(x)}</div>`).join(""):"<div>일정이 없어요</div>"}</div>`:""}</div>`}
+function alerts(){const t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),A=[];EV.forEach(([m,d,tt])=>{let x=new Date(t0.getFullYear(),m-1,d);if(x<t0)x=new Date(t0.getFullYear()+1,m-1,d);const n=Math.round((x-t0)/864e5);if(n<=7)A.push(tt+" · D-"+n)});S.mails.forEach(x=>{if(x.due&&!x.done){const n=Math.round((new Date(x.due+"T00:00:00")-t0)/864e5);if(n<=3)A.push(x.title+(x.client?"("+x.client+")":"")+" · "+(n<0?"기한 "+(-n)+"일 지남":"D-"+n))}});if(S.clients.length&&t.getDate()>=7&&t.getDate()<=10){const pm=ymOf(new Date(t.getFullYear(),t.getMonth()-1,1)),u=S.clients.filter(c=>{const r=(c.m||{})[pm]||{};return r.amt&&!r.inv});if(u.length)A.push("세금계산서 발행 기한 "+(t.getMonth()+1)+"/10 · 미발행 "+u.length+"곳")}return A}
+function banner(){const A=alerts(),nb=("Notification" in window&&Notification.permission==="default")?`<div class="f"><button class="btn g" data-a="notif">알림 켜기</button></div>`:"";if(!A.length&&!nb)return "";return `<div class="card" style="background:var(--wb)"><b style="color:var(--wn)">🔔 확인할 일 ${A.length}건</b>${A.map(x=>`<div class="hint" style="color:var(--wn)">${esc(x)}</div>`).join("")}${nb}<div class="hint">앱을 열어 둔 동안 알림이 떠요. 휴대폰 푸시는 구글 캘린더 등록으로 받을 수 있어요.</div></div>`}
+function vMail(){const opt=S.clients.map(c=>`<option${c.name===dcl?" selected":""}>${esc(c.name)}</option>`).join(""),L=S.mails.slice().sort((a,b)=>(a.done-b.done)||((a.due||"9")>(b.due||"9")?1:-1));return `<h1>메일 자료 정리</h1><p class="sub">관계자에게 받은 메일을 붙여넣으면 요청 내용·마감일·필요 서류를 정리해요</p><div class="card"><select id="mc"><option value="">업체 선택(선택사항)</option>${opt}</select><textarea id="mt" rows="6" placeholder="메일 본문을 붙여넣으세요">${esc(draft)}</textarea><button class="btn" data-a="mail" style="width:100%">${busy?"정리 중…":"정리하기"}</button></div>`+(L.length?L.map(x=>`<div class="card"><div class="nav" style="margin:0"><b class="${x.done?"done":""}">${esc(x.title)}</b><span class="pill ${!x.done&&x.due&&x.due<ymOf(new Date())+"-"+pad(new Date().getDate())?"w":""}">${esc(x.due||"마감 없음")}</span></div>${x.client?`<span class="hint">${esc(x.client)}</span>`:""}<div class="sub" style="margin:6px 0">${esc(x.summary)}</div>${x.docs.map((d,i)=>chk(d.done,"md",`data-id="${x.id}" data-k="${i}"`,esc(d.t))).join("")}<div class="f"><button class="btn g" data-a="mdone" data-id="${x.id}">${x.done?"다시 진행":"처리 완료"}</button><button class="btn d" data-a="mdel" data-id="${x.id}">삭제</button></div></div>`).join(""):`<div class="card sub">정리한 메일이 아직 없어요.</div>`)}
+async function addMail(t,c){let r={title:t.split("\n")[0].slice(0,40),summary:t.slice(0,120),due:null,docs:[]};try{const s=await claude.use("sample");if(s){const o=await s.json(`오늘은 ${ymOf(new Date())}-${pad(new Date().getDate())}입니다. 아래는 프리랜서 개발자가 받은 업무 메일입니다. JSON만 출력하세요: {"title":"요청 제목(30자 이내)","summary":"요청 내용 2문장 이내 요약","due":"YYYY-MM-DD 또는 null(마감일)","docs":["준비하거나 회신할 자료·서류 항목"]}\n\n메일:\n${t.slice(0,4000)}`);if(o&&o.title)r={title:String(o.title).slice(0,60),summary:String(o.summary||"").slice(0,300),due:/^\d{4}-\d\d-\d\d$/.test(o.due)?o.due:null,docs:(Array.isArray(o.docs)?o.docs:[]).slice(0,8).map(x=>String(x).slice(0,80))}}}catch(e){}S.mails.unshift({id:uid(),client:c,title:r.title,summary:r.summary,due:r.due,docs:r.docs.map(x=>({t:x,done:0})),done:0,at:Date.now()});busy=false;draft="";save();render()}
+const BR=[[14e6,.06,0],[5e7,.15,126e4],[88e6,.24,576e4],[15e7,.35,1544e4],[3e8,.38,1994e4],[5e8,.4,2594e4],[1e9,.42,3594e4],[Infinity,.45,6594e4]];
+const num=v=>+String(v==null?"":v).replace(/[^\d]/g,"")||0;
+const fm=n=>n?Number(n).toLocaleString("ko-KR"):"";
+const kv=(a,b,s)=>`<div class="kv"><span>${a}</span><b${s||""}>${b}</b></div>`;
+function inp(k,l){return `<label class="fl"><span>${l}</span><input type="text" class="num" inputmode="numeric" placeholder="0" data-a="calc" data-k="${k}" value="${fm(num((S.calc||{})[k]))}"></label>`}
+function updTax(){$("#t0").innerHTML=takeHome();const c=S.calc||{},so=Math.max(0,num(c.inc)-num(c.exp)),tb=Math.max(0,so-num(c.ded)),b=BR.find(x=>tb<=x[0]),gt=Math.max(0,Math.round(tb*b[1]-b[2])),dt=Math.max(0,gt-num(c.cred)),lt=Math.round(dt*.1),tot=dt+lt,pay=tot-num(c.paid),vt=Math.round(num(c.vs)*.1),vn=vt-num(c.vp);$("#t1").innerHTML=`<div class="card">${kv("소득금액(수입 − 경비)",won(so))}${kv("과세표준",won(tb))}${kv("적용 세율",tb?Math.round(b[1]*100)+"%":"-")}${kv("산출세액",won(gt))}${kv("결정세액(세액공제 후)",won(dt))}${kv("지방소득세(10%)",won(lt))}${kv("합계",won(tot))}${kv(pay>=0?"추가 납부 예상":"환급 예상",won(Math.abs(pay)),` style="color:var(--${pay>=0?"wn":"ok"})"`)}${so?kv("실효세율",(tot/so*100).toFixed(1)+"%"):""}${kv("월 적립 권장(1/12)",won(tot/12))}</div>`;$("#t2").innerHTML=`<div class="card">${kv("매출세액(10%)",won(vt))}${kv("매입세액",won(num(c.vp)))}${kv(vn>=0?"납부 예상":"환급 예상",won(Math.abs(vn)),` style="color:var(--${vn>=0?"wn":"ok"})"`)}</div>`}
+const f10=n=>Math.floor(n/10)*10;
+function calcTax(so,ded,cred){const tb=Math.max(0,so-ded),b=BR.find(x=>tb<=x[0]),gt=Math.max(0,Math.round(tb*b[1]-b[2])),dt=Math.max(0,gt-cred);return dt+Math.round(dt*.1)}
+function homeIn(){const m=(S.calc||{}).mode===2?2:1;return `<div class="f" style="margin:0 0 10px"><button class="btn${m===1?"":" g"}" data-a="tmode" data-v="1" style="flex:1">프리랜서(3.3%)</button><button class="btn${m===2?"":" g"}" data-a="tmode" data-v="2" style="flex:1">개인사업자</button></div>${inp("mp",m===1?"월 지급총액(계약금액)":"월 공급가액(부가세 별도)")}${inp("mf","업체 수수료·기타 공제(월)")}${m===2?inp("mi","국민연금·건강보험(월)")+inp("me","월 사업 경비"):""}`}
+function takeHome(){const c=S.calc||{},m=c.mode===2?2:1,p=num(c.mp),fee=num(c.mf);let seg,total,note;if(m===1){const tx=f10(p*.03),lx=f10(p*.003),base=p-f10(p*.209);total=p;seg=[["업체","업체 수수료·기타 공제","업체가 가져가요",fee,"var(--ac)"],["나라","소득세 3% + 지방소득세 0.3%","국세청·지자체 · 5월 정산 때 환급 가능",tx+lx,"var(--wn)"],["공단","고용보험 + 산재보험","근로복지공단",f10(base*.008)+f10(base*.0028),"#8b5cf6"]];note="특고 명세서 기준(경비율 20.9%, 고용 0.8%, 산재 0.28%)으로 추정했어요."}else{const vat=Math.round(p*.1),me=num(c.me),yt=calcTax(Math.max(0,(p-me)*12),num(c.ded),num(c.cred));total=p+vat;seg=[["업체","업체 수수료·기타 공제","업체가 가져가요",fee,"var(--ac)"],["나라","부가세(대신 받아 둔 돈)","국세청 · 신고 때 납부",vat,"var(--wn)"],["나라","종합소득세 + 지방소득세(월 환산)","국세청·지자체 · 5월 신고·납부",Math.round(yt/12),"#e8590c"],["공단","국민연금 + 건강보험","직접 입력한 금액",num(c.mi),"#8b5cf6"],["나","사업 경비","내가 쓰는 비용",me,"var(--mu)"]];note="소득공제·세액공제는 아래 종합소득세 칸 값을 써요. 경비의 매입세액 환급은 반영하지 않았어요."}const nt=seg.reduce((s,x)=>s+x[3],0),net=total-nt,T=total||1,rows=seg.filter(x=>x[3]>0);return `<div class="card"><div class="kv"><span>업체가 지급하는 총액${m===2?"(부가세 포함)":""}</span><b>${won(total)}</b></div><div class="sbar">${rows.map(x=>`<i style="width:${x[3]/T*100}%;background:${x[4]}"></i>`).join("")}<i style="width:${Math.max(0,net)/T*100}%;background:var(--ok)"></i></div>${rows.map(x=>`<div class="kv"><span><i class="dot" style="background:${x[4]}"></i><b style="font-weight:600">[${x[0]}]</b> ${x[1]}<span class="hint">${x[2]}</span></span><b>−${won(x[3])}</b></div>`).join("")}<div class="kv" style="border-top:1px solid var(--ln);margin-top:4px;padding-top:8px"><span><i class="dot" style="background:var(--ok)"></i><b>[나] 최종 수령액</b></span><b style="color:var(--ok);font-size:18px">${won(net)}</b></div><div class="hint">${note}</div></div>`}
+function vTax(){return `<h1>세금 계산기</h1><p class="sub">입력하는 대로 바로 계산돼요 · 숫자는 세 자리마다 쉼표가 자동으로 들어가요</p><h2>월 실수령 · 누가 얼마 가져가나</h2><div class="card">${homeIn()}</div><div id="t0"></div><h2>종합소득세 예상</h2><div class="card">${inp("inc","수입금액(연 공급가액)")}${inp("exp","필요경비")}${inp("ded","소득공제 합계(인적공제·국민연금·노란우산 등)")}${inp("cred","세액공제 합계(IRP·연금저축 등)")}${inp("paid","기납부세액(중간예납 등)")}<div class="f"><button class="btn g" data-a="tload" style="width:100%">${yr}년 정산 탭 수치 불러오기</button></div></div><div id="t1"></div><h2>부가세 예상</h2><div class="card">${inp("vs","매출 공급가액")}${inp("vp","매입세액(경비에 포함된 부가세)")}<div class="f"><button class="btn g" data-a="tvat" data-v="1" style="flex:1">${yr} 1기 불러오기</button><button class="btn g" data-a="tvat" data-v="2" style="flex:1">${yr} 2기 불러오기</button></div></div><div id="t2"></div><p class="note">참고용 추정치예요. 소득세율 6~45%(8단계 누진)와 지방소득세 10%만 반영했고, 가산세·감면·분리과세는 빠져 있어요. 신고 전에는 홈택스 모의계산이나 세무사로 확인하세요.</p>`}
+function vCli(){
+  let h=`<h1>업체 관리</h1><p class="sub">전환 요청과 계약서 항목을 업체별로 점검해요</p><div class="card"><div class="f" style="margin-top:0"><input type="text" id="cn" placeholder="업체(원청사) 이름"><button class="btn" data-a="addc">추가</button></div></div>`;
+  S.clients.forEach(c=>{c.chk=c.chk||{};const n=CK.filter(x=>c.chk[x[0]]).length;
+    h+=`<div class="card"><div class="nav" style="margin:0"><b>${esc(c.name)}</b><span class="pill">${n}/${CK.length}</span></div><div class="bar"><i style="width:${n/CK.length*100}%"></i></div>${CK.map(x=>chk(c.chk[x[0]],"cc",`data-id="${c.id}" data-k="${x[0]}"`,x[1])).join("")}<div class="f"><button class="btn d" data-a="delc" data-id="${c.id}">${del===c.id?"정말 삭제":"업체 삭제"}</button></div></div>`});
+  return h;
+}
+function vLed(){
+  const p=yr+"-",s1=[1,2,3,4,5,6].reduce((a,m)=>a+sales(p+String(m).padStart(2,"0")),0),s2=sales(p)-s1,tot=s1+s2;
+  const ex=S.exp.filter(e=>e.ym.startsWith(p)),et=ex.reduce((a,e)=>a+(+e.amt||0),0),net=tot-et;
+  return `<div class="nav"><button class="btn g" data-a="yv" data-v="-1">‹</button><b>${yr}년 정산</b><button class="btn g" data-a="yv" data-v="1">›</button></div>
+<div class="card"><div class="kv"><span>1기(1~6월) 공급가액</span><b>${won(s1)}</b></div><div class="kv"><span>2기(7~12월) 공급가액</span><b>${won(s2)}</b></div><div class="kv"><span>연 공급가액</span><b>${won(tot)}</b></div><div class="kv"><span>매출 부가세(10%)</span><b>${won(tot*.1)}</b></div><div class="kv"><span>경비 합계</span><b>${won(et)}</b></div><div class="kv"><span>수입 − 경비(참고)</span><b>${won(net)}</b></div>${net>1e8?`<span class="pill w">법인 전환 강력 검토 구간</span>`:net>5e7?`<span class="pill w">법인 전환 검토 시작 구간</span>`:""}</div>
+<h2>경비 기록</h2><div class="card"><input type="text" id="en" placeholder="항목 (예: 노트북, AWS 구독료)"><div class="f"><input type="month" id="em" value="${ym}"><input type="text" class="num" inputmode="numeric" id="ea" placeholder="금액(원)"></div><div class="f"><button class="btn" data-a="adde" style="width:100%">경비 추가</button></div></div>
+<div class="card">${ex.length?ex.sort((a,b)=>b.ym.localeCompare(a.ym)).map(e=>`<div class="row"><div style="flex:1">${esc(e.name)}<span class="hint">${e.ym}</span></div><b>${won(e.amt)}</b><button class="btn d" data-a="dele" data-id="${e.id}">삭제</button></div>`).join(""):`<span class="sub">이 해에 기록한 경비가 없어요.</span>`}</div>
+<p class="note">참고용 요약이에요(2025년 세법 기준 가이드 바탕). 업종·과세 여부·절세는 세무사와 확인하세요.</p>`;
+}
+function render(){
+  $("#app").innerHTML=banner()+({month:vMonth,plan:vPlan,cli:vCli,led:vLed,mail:vMail,tax:vTax})[tab]();if(tab==="tax")updTax();
+  $("#tabs").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" data-a="tab" data-v="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join("");
+}
+const uid=()=>Math.random().toString(36).slice(2,9);
+function act(el,ev){
+  const a=el.dataset.a,v=el.dataset.v,id=el.dataset.id,k=el.dataset.k;
+  if(a==="tab"){tab=v;del=null;window.scrollTo(0,0)}
+  else if(a==="mv"){const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+ +v,1);ym=ymOf(d)}
+  else if(a==="yv")yr+=+v;
+  else if(a==="cv"){cal=ymOf(new Date(+cal.slice(0,4),+cal.slice(5)-1+ +v,1));sel=null}
+  else if(a==="dsel")sel=sel===+v?null:+v;
+  else if(a==="tmode"){S.calc=Object.assign(S.calc||{},{mode:+v});save()}
+  else if(a==="tload"){S.calc=Object.assign(S.calc||{},{inc:sales(yr+"-"),exp:S.exp.filter(e=>e.ym.startsWith(yr+"-")).reduce((s,e)=>s+(+e.amt||0),0)});save()}
+  else if(a==="tvat"){const h=v==="1"?[1,2,3,4,5,6]:[7,8,9,10,11,12];S.calc=Object.assign(S.calc||{},{vs:h.reduce((s,m)=>s+sales(yr+"-"+pad(m)),0)});save()}
+  else if(a==="notif"){try{Notification.requestPermission().then(render)}catch(e){}return}
+  else if(a==="md"){S.mails.find(x=>x.id===id).docs[+k].done=el.checked?1:0;save()}
+  else if(a==="mdone"){const m=S.mails.find(x=>x.id===id);m.done=m.done?0:1;save()}
+  else if(a==="mdel"){S.mails=S.mails.filter(x=>x.id!==id);save()}
+  else if(a==="mail"){const t=$("#mt").value.trim();if(!t||busy)return;draft=t;dcl=$("#mc").value;busy=true;render();addMail(t,dcl);return}
+  else if(a==="tk"){(S.tasks[ym]=S.tasks[ym]||{})[k]=el.checked?1:0;save()}
+  else if(a==="st"){S.start[k]=el.checked?1:0;save()}
+  else if(a==="cm"){mrec(cl(id),ym)[k]=el.checked?1:0;save()}
+  else if(a==="cc"){cl(id).chk=cl(id).chk||{};cl(id).chk[k]=el.checked?1:0;save()}
+  else if(a==="amt"){mrec(cl(id),ym).amt=num(el.value);save()}
+  else if(a==="addc"){const n=$("#cn").value.trim();if(!n)return;S.clients.push({id:uid(),name:n,chk:{},m:{}});save()}
+  else if(a==="delc"){if(del===id){S.clients=S.clients.filter(c=>c.id!==id);del=null;save()}else del=id}
+  else if(a==="adde"){const n=$("#en").value.trim(),m=$("#em").value,x=num($("#ea").value);if(!n||!m||!x)return;S.exp.push({id:uid(),ym:m,name:n,amt:x});save()}
+  else if(a==="dele"){S.exp=S.exp.filter(e=>e.id!==id);save()}
+  else return;
+  render();
+}
+document.addEventListener("input",e=>{const el=e.target;if(!el.classList||!el.classList.contains("num"))return;el.value=fm(num(el.value));if(el.dataset.a==="calc"){S.calc=S.calc||{};S.calc[el.dataset.k]=num(el.value);save();updTax()}});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.tagName==="INPUT")return;act(el,e)});
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.a&&el.tagName==="INPUT")act(el,e)});
+try{const A=alerts(),k="fl-n-"+ymOf(new Date())+new Date().getDate();if(A.length&&"Notification" in window&&Notification.permission==="granted"&&!localStorage.getItem(k)){localStorage.setItem(k,1);new Notification("사업 체크 알림",{body:A.slice(0,3).join("\n")})}}catch(e){}
+render();
+</script>
+</body>
+</html>
