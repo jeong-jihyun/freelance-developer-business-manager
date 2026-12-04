@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalculatorIcon, MailIcon, SettingsIcon } from '../components/icons'
-import { Card, List, ListItem, PageHeader, StatusChip } from '../components/ui'
+import { Card, CardGrid, List, ListItem, PageHeader, StatusChip } from '../components/ui'
 import { Button } from '../components/ui/form'
 import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
@@ -35,6 +35,7 @@ export default function MorePage() {
     <>
       <PageHeader eyebrow="UI-06~08 · 더보기" title="더보기" description="메일 정리, 세금 계산, 설정 메뉴가 모이는 곳입니다." />
 
+      <CardGrid>
       <Card title="내 계정">
         <List>
           <ListItem
@@ -124,6 +125,7 @@ export default function MorePage() {
           {checking ? '확인 중…' : '저장 테스트 실행'}
         </Button>
       </Card>
+      </CardGrid>
     </>
   )
 }

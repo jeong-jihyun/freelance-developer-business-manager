@@ -150,6 +150,14 @@
   background: var(--color-success);
 }
 
+@media (min-width: 768px) {
+  .toastRegion {
+    left: calc(var(--rail-width) + (100% - var(--rail-width)) / 2);
+    bottom: calc(24px + var(--safe-bottom));
+    width: min(420px, calc(100% - var(--rail-width) - 48px));
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;

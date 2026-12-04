@@ -51,6 +51,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --content-max: 480px;
   --touch-target: 44px;
+  --rail-width: 0px; /* 좌측 메뉴 폭: 모바일 0, 태블릿 96, 데스크톱 240 */
 
   /* 그림자: 기본 미사용, 떠 있는 하단 바에만 약하게 */
   --shadow-floating: 0 -4px 16px rgba(23, 36, 58, 0.06);
@@ -58,6 +59,18 @@
   /* 모션 160~220ms */
   --motion-fast: 160ms;
   --motion-base: 200ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --rail-width: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --rail-width: 240px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

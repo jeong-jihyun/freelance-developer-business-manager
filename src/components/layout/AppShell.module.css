@@ -1,4 +1,7 @@
-/* UI 설계서 5. 모바일 레이아웃: 앱바 56px, 하단 탭 68px + safe-area, 좌우 패딩 18px */
+/*
+ * 반응형 앱 셸 (UI 설계서 5, 디자인 시스템 5)
+ * 모바일 기본: 앱바 56px, 하단 탭 68px + safe-area, 좌우 패딩 18px
+ */
 .frame {
   position: relative;
   width: min(100%, var(--content-max));
@@ -23,6 +26,11 @@
   left: 8px;
 }
 
+.body {
+  min-width: 0;
+}
+
+/* ---------- 앱바 ---------- */
 .appbar {
   position: sticky;
   top: 0;
@@ -32,6 +40,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -40,6 +49,15 @@
   margin: 0;
   font: var(--font-section);
   color: var(--color-brand-900);
+}
+
+/* 모바일 홈: 앱바에 로고 표시, 제목은 숨김(스크린리더용으로는 유지) */
+.homeTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
 }
 
 .brand {
@@ -61,15 +79,22 @@
 }
 
 .brandMark {
+  flex: none;
   width: 28px;
   height: 28px;
   border-radius: 9px;
   background: linear-gradient(135deg, var(--color-brand-900) 0 50%, var(--color-brand-600) 50% 100%);
 }
 
+.navBrand {
+  display: none;
+}
+
 .iconButton {
+  flex: none;
   width: var(--touch-target);
   height: var(--touch-target);
+  margin-left: auto;
   display: grid;
   place-items: center;
   border: 0;
@@ -88,7 +113,8 @@
   outline: none;
 }
 
-.tabbar {
+/* ---------- 내비게이션: 모바일 = 하단 탭 ---------- */
+.nav {
   position: fixed;
   z-index: 30;
   left: 50%;
@@ -97,13 +123,17 @@
   width: min(100%, var(--content-max));
   height: calc(var(--tabbar-height) + var(--safe-bottom));
   padding: 6px 6px var(--safe-bottom);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--color-border);
   box-shadow: var(--shadow-floating);
+}
+
+.navItems {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .tab {
@@ -118,10 +148,128 @@
   color: #929bad;
   text-decoration: none;
   border-radius: 12px;
-  transition: color var(--motion-fast) ease;
+  transition: color var(--motion-fast) ease, background var(--motion-fast) ease;
 }
 
 .active {
   color: var(--color-brand-600);
   font-weight: 700;
+}
+
+/* ---------- 768~1023px: 펼친 폴더블·태블릿 = 좌측 세로 메뉴 ---------- */
+@media (min-width: 768px) {
+  .frame {
+    width: 100%;
+    padding-bottom: 0;
+    display: grid;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: auto;
+    height: 100dvh;
+    padding: var(--space-4) var(--space-2) calc(var(--space-4) + var(--safe-bottom));
+    background: var(--color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-top: 0;
+    border-right: 1px solid var(--color-border);
+    box-shadow: none;
+  }
+
+  .navItems {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .tab {
+    min-height: 64px;
+    font-size: 12px;
+  }
+
+  .tab:hover {
+    background: #f5f7fc;
+  }
+
+  .active,
+  .active:hover {
+    background: var(--color-brand-100);
+  }
+
+  /* 좌측 메뉴 상단에 로고 마크만 */
+  .navBrand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--space-5);
+  }
+
+  .navBrand .brandText {
+    display: none;
+  }
+
+  .navBrand .brandMark {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  /* 넓은 화면에서는 앱바에 항상 화면 제목 */
+  .appbarBrand {
+    display: none;
+  }
+
+  .homeTitle {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .appbar {
+    height: 64px;
+    padding: 0 var(--space-6);
+  }
+
+  .main {
+    padding: var(--space-6);
+  }
+}
+
+/* ---------- 1024px 이상: 좌측 내비게이션(로고+가로 레이블) + 본문 최대폭 1120 ---------- */
+@media (min-width: 1024px) {
+  .nav {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .navBrand {
+    justify-content: flex-start;
+    padding: 0 var(--space-2);
+  }
+
+  .navBrand .brandText {
+    display: block;
+  }
+
+  .tab {
+    min-height: 48px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: 0 var(--space-3);
+    font-size: 14.5px;
+  }
+
+  .appbar,
+  .main {
+    padding-left: max(var(--space-8), calc((100% - 1120px) / 2));
+    padding-right: max(var(--space-8), calc((100% - 1120px) / 2));
+  }
 }
