@@ -1,12 +1,13 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
-import { CalendarIcon, LedgerIcon } from './components/icons'
+import { LedgerIcon } from './components/icons'
 import ClientDetail from './features/clients/ClientDetail'
 import ClientForm from './features/clients/ClientForm'
 import { ClientsProvider } from './features/clients/ClientsContext'
 import ClientsLayout, { ClientsIndexPane } from './features/clients/ClientsLayout'
 import HomePage from './pages/HomePage'
 import MorePage from './pages/MorePage'
+import SchedulePage from './pages/SchedulePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 
 export default function App() {
@@ -15,19 +16,7 @@ export default function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
-        <Route
-          path="schedule"
-          element={
-            <PlaceholderPage
-              eyebrow="UI-02 · 일정"
-              title="일정 관리"
-              description="세무 신고 일정과 마감일을 달력에서 확인합니다."
-              icon={<CalendarIcon size={26} />}
-              stageNo={6}
-              features={['월간 달력', '세무 일정·D-day', '사업 시작 체크리스트']}
-            />
-          }
-        />
+        <Route path="schedule" element={<SchedulePage />} />
         <Route path="clients" element={<ClientsLayout />}>
           <Route index element={<ClientsIndexPane />} />
           <Route path="new" element={<ClientForm key="new" />} />
