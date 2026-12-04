@@ -16,7 +16,7 @@ const STATUS_TONE = { done: 'success', current: 'info', todo: 'neutral' } as con
 const MENUS = [
   { Icon: MailIcon, title: '메일 자료 정리', sub: '메일 붙여넣기 → 요청·마감일·서류 체크', to: '/more/mail' },
   { Icon: CalculatorIcon, title: '세금 추정 계산', sub: '종합소득세 · 부가세 · 월 실수령', to: '/more/tax' },
-  { Icon: SettingsIcon, title: '설정·데이터', sub: '사업 정보 · 알림 · 백업·복원 · 개인정보', to: '/more/settings' },
+  { Icon: SettingsIcon, title: '설정·데이터', sub: '사업 정보 · 알림 · 백업·복원 · 개인정보 · 데이터 삭제·탈퇴', to: '/more/settings' },
 ]
 
 export default function MorePage() {
@@ -37,7 +37,7 @@ export default function MorePage() {
 
   return (
     <>
-      <PageHeader eyebrow="UI-06~08 · 더보기" title="더보기" description="메일 정리, 세금 계산, 설정 메뉴가 모이는 곳입니다." />
+      <PageHeader title="더보기" description="메일 정리, 세금 계산, 설정·데이터 메뉴가 모이는 곳입니다." />
 
       <CardGrid>
       <Card title="내 계정">
@@ -49,9 +49,25 @@ export default function MorePage() {
           />
         </List>
         {!confirmSignOut ? (
-          <Button variant="secondary" block onClick={() => setConfirmSignOut(true)} style={{ marginTop: 12 }}>
-            로그아웃
-          </Button>
+          <>
+            <Button variant="secondary" block onClick={() => setConfirmSignOut(true)} style={{ marginTop: 12 }}>
+              로그아웃
+            </Button>
+            <Link
+              to="/more/settings#delete"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 44,
+                marginTop: 4,
+                fontSize: 13.5,
+                color: 'var(--color-muted)',
+              }}
+            >
+              계정 탈퇴·데이터 삭제
+            </Link>
+          </>
         ) : (
           <div style={{ marginTop: 12 }}>
             <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--color-muted)' }}>
@@ -74,21 +90,15 @@ export default function MorePage() {
           {MENUS.map(({ Icon, title, sub, to }) => (
             <ListItem
               key={title}
+              to={to}
               title={
-                to ? (
-                  <Link to={to} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, color: 'inherit', textDecoration: 'none' }}>
-                    <Icon size={20} />
-                    {title}
-                  </Link>
-                ) : (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    <Icon size={20} />
-                    {title}
-                  </span>
-                )
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <Icon size={20} />
+                  {title}
+                </span>
               }
               sub={sub}
-              aside={to ? <ChevronRightIcon size={18} /> : <StatusChip>준비 중</StatusChip>}
+              aside={<ChevronRightIcon size={18} />}
             />
           ))}
         </List>

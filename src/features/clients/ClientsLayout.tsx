@@ -1,6 +1,6 @@
 import { Outlet, useMatch } from 'react-router-dom'
 import { ClientsIcon } from '../../components/icons'
-import { Card, EmptyState } from '../../components/ui'
+import { Card, EmptyState, PageHeader } from '../../components/ui'
 import { WIDE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
 import ClientList from './ClientList'
 import styles from './clients.module.css'
@@ -16,6 +16,9 @@ export default function ClientsLayout() {
 
   return (
     <>
+      {(wide || atIndex) && (
+        <PageHeader title="거래처" description="거래처별 계약 정보와 월 청구·세금계산서 발행·입금 상태를 관리합니다." />
+      )}
       {wide ? (
         <div className={styles.layout}>
           <aside className={styles.listPane} aria-label="거래처 목록">

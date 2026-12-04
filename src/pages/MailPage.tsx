@@ -155,7 +155,6 @@ export default function MailPage() {
         더보기
       </Link>
       <PageHeader
-        eyebrow="UI-06 · 메일 정리"
         title="메일 자료 정리"
         description="받은 메일을 붙여넣으면 요청 내용·마감일·필요 서류를 체크리스트로 정리합니다."
       />

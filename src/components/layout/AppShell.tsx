@@ -1,14 +1,7 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 import { BellIcon } from '../icons'
 import { TABS } from './navigation'
 import styles from './AppShell.module.css'
-
-function useCurrentTab() {
-  const { pathname } = useLocation()
-  return (
-    TABS.find((t) => (t.path === '/' ? pathname === '/' : pathname.startsWith(t.path))) ?? TABS[0]
-  )
-}
 
 function Brand({ className }: { className?: string }) {
   return (
@@ -24,14 +17,11 @@ function Brand({ className }: { className?: string }) {
 
 /**
  * 반응형 앱 셸 (디자인 시스템 5. 반응형)
- * - 320~599px: 단일 컬럼 + 하단 탭
- * - 600~1023px: 좌측 세로 메뉴(아이콘+레이블) + 카드 2열
- * - 1024px 이상: 좌측 내비게이션(로고 포함) + 본문 최대폭 1120px
+ * - 320~599px: 상단 바(앱 로고) + 단일 컬럼 + 하단 탭
+ * - 600~1023px: 좌측 세로 메뉴(로고 마크+아이콘+레이블) + 카드 2열, 상단 바 없음
+ * - 1024px 이상: 좌측 내비게이션(로고+이름) + 본문 최대폭 1120px, 상단 바 없음
  */
 export default function AppShell() {
-  const tab = useCurrentTab()
-  const isHome = tab.path === '/'
-
   return (
     <div className={styles.frame}>
       <a className={styles.skip} href="#main">
@@ -56,9 +46,9 @@ export default function AppShell() {
       </nav>
 
       <div className={styles.body}>
+        {/* 폰: 상단 바에 앱 로고(화면 이름은 본문 제목으로) / 넓은 화면: 왼쪽 메뉴에 로고가 있어 상단 바 숨김 */}
         <header className={styles.appbar}>
-          {isHome ? <Brand className={styles.appbarBrand} /> : null}
-          <h1 className={`${styles.title} ${isHome ? styles.homeTitle : ''}`}>{tab.title}</h1>
+          <Brand />
           <button type="button" className={styles.iconButton} aria-label="알림 (준비 중)" disabled>
             <BellIcon />
           </button>

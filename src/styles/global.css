@@ -58,3 +58,9 @@ a {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* 화면 밖으로 튀어나온 요소 때문에 가로 스크롤이 생겨 하단 탭이 흔들리지 않도록 (clip 은 sticky 를 깨지 않음) */
+html,
+body {
+  overflow-x: clip;
+}

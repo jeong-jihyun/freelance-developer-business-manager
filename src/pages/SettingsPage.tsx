@@ -1,10 +1,12 @@
-import { useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { ChevronRightIcon } from '../components/icons'
 import { Card, CardGrid, PageHeader, StatusChip } from '../components/ui'
-import { Button, TextField } from '../components/ui/form'
+import { Button, ConfirmField, TextField } from '../components/ui/form'
+import { sameWord } from '../lib/confirmWord'
 import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
+import { PartialDeleteError } from '../lib/authErrors'
 import { ALERT_DAY_OPTIONS, normalizeAlertDays } from '../features/home/useAlerts'
 import ledgerStyles from '../features/ledger/ledger.module.css'
 import styles from '../features/more/more.module.css'
@@ -108,7 +110,9 @@ function ProfileCard({ uid, profile }: { uid: string; profile: UserProfile | nul
 
 /** UI-08 설정·데이터: 사업 정보 · 알림 · 백업·복원 · 개인정보 안내 · 데이터 삭제·탈퇴 */
 export default function SettingsPage() {
-  const { user, deleteAccount } = useAuth()
+  const { user, deleteAccount, deleteReady, completeDeleteAccount, cancelDeleteAccount } = useAuth()
+  const location = useLocation()
+  const deleteRef = useRef<HTMLDivElement>(null)
   const uid = user?.uid ?? ''
   const toast = useToast()
   const profile = useDocData<UserProfile>(uid ? paths.user(uid) : null)
@@ -128,6 +132,39 @@ export default function SettingsPage() {
   const [danger, setDanger] = useState<Danger>(null)
   const [dangerText, setDangerText] = useState('')
   const [dangerBusy, setDangerBusy] = useState(false)
+
+  // 더보기의 '계정 탈퇴' 링크(#delete) 또는 본인 확인 후 돌아온 경우 탈퇴 영역으로 이동
+  useEffect(() => {
+    // 위쪽 카드(사업 정보 등)가 모두 그려진 뒤 이동해야 위치가 밀리지 않음
+    if ((location.hash === '#delete' || deleteReady) && !profile.loading && !settings.loading) {
+      const t = window.setTimeout(() => deleteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+      return () => window.clearTimeout(t)
+    }
+  }, [location.hash, deleteReady, profile.loading, settings.loading])
+
+  function deleteErrorMessage(e: unknown) {
+    if (e instanceof PartialDeleteError) return e.message
+    const code = (e as { code?: string }).code ?? ''
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request')
+      return '확인 창이 닫혀 탈퇴를 취소했습니다. 아무것도 지우지 않았습니다.'
+    if (code === 'auth/user-mismatch') return '지금 로그인한 계정과 다른 계정을 선택했습니다. 같은 계정으로 다시 시도해 주세요.'
+    if (code === 'auth/requires-recent-login') return '본인 확인 시간이 지났습니다. 탈퇴를 처음부터 다시 진행해 주세요. 아무것도 지우지 않았습니다.'
+    return describeFirebaseError(e)
+  }
+
+  async function finishAfterReauth() {
+    setDangerBusy(true)
+    try {
+      disableNotify()
+      await completeDeleteAccount(async () => {
+        await deleteAllData(uid, true)
+      })
+    } catch (e) {
+      toast.show(deleteErrorMessage(e), 'error')
+    } finally {
+      setDangerBusy(false)
+    }
+  }
 
   async function setAlertDays(n: number) {
     const db = getDb()
@@ -192,7 +229,7 @@ export default function SettingsPage() {
 
   async function doRestore() {
     if (!parsed) return
-    if (mode === 'overwrite' && confirmText.trim() !== '덮어쓰기') return
+    if (mode === 'overwrite' && !sameWord(confirmText, '덮어쓰기')) return
     setProgress('준비 중…')
     try {
       const n = await restoreBackup(uid, parsed.file, mode, (d, t) => setProgress(`저장 중… ${d}/${t}`))
@@ -217,21 +254,13 @@ export default function SettingsPage() {
         setDangerText('')
       } else {
         disableNotify()
+        // 완료되면 로그아웃 상태가 되어 로그인 화면으로 이동. 폰은 Google 본인 확인으로 이동했다가 돌아옴
         await deleteAccount(async () => {
           await deleteAllData(uid, true)
         })
-        // 로그아웃 상태가 되어 로그인 화면으로 이동합니다
       }
     } catch (e) {
-      const code = (e as { code?: string }).code ?? ''
-      toast.show(
-        code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request'
-          ? '확인 창이 닫혀 탈퇴를 취소했습니다. 아무것도 지우지 않았습니다.'
-          : code === 'auth/user-mismatch'
-            ? '지금 로그인한 계정과 다른 계정을 선택했습니다. 같은 계정으로 다시 시도해 주세요.'
-            : describeFirebaseError(e),
-        'error',
-      )
+      toast.show(deleteErrorMessage(e), 'error')
     } finally {
       setDangerBusy(false)
     }
@@ -258,7 +287,6 @@ export default function SettingsPage() {
         더보기
       </Link>
       <PageHeader
-        eyebrow="UI-08 · 설정·데이터"
         title="설정·데이터"
         description="사업 정보, 알림, 백업·복원, 개인정보와 데이터 삭제를 관리합니다."
       />
@@ -371,11 +399,7 @@ export default function SettingsPage() {
                   : '지금 데이터를 모두 지우고 백업 내용으로 바꿉니다. 되돌릴 수 없으니 먼저 현재 데이터를 백업해 두세요.'}
               </p>
               {mode === 'overwrite' && (
-                <TextField
-                  label="확인을 위해 '덮어쓰기'를 입력해 주세요"
-                  value={confirmText}
-                  onChange={(e) => setConfirmText(e.target.value)}
-                />
+                <ConfirmField word="덮어쓰기" value={confirmText} onValue={setConfirmText} />
               )}
               <div className={ledgerStyles.actions}>
                 <Button variant="ghost" onClick={() => setParsed(null)}>
@@ -384,7 +408,7 @@ export default function SettingsPage() {
                 <Button
                   variant={mode === 'overwrite' ? 'danger' : 'primary'}
                   loading={!!progress}
-                  disabled={mode === 'overwrite' && confirmText.trim() !== '덮어쓰기'}
+                  disabled={mode === 'overwrite' && !sameWord(confirmText, '덮어쓰기')}
                   onClick={doRestore}
                 >
                   {progress ?? (mode === 'overwrite' ? '덮어써서 복원' : '합쳐서 복원')}
@@ -422,8 +446,24 @@ export default function SettingsPage() {
           </ul>
         </Card>
 
+        <div ref={deleteRef} id="delete" style={{ scrollMarginTop: 72 }}>
         <Card title="데이터 삭제·탈퇴">
-          {!danger ? (
+          {deleteReady ? (
+            <section role="alertdialog" aria-label="탈퇴 계속 확인">
+              <p className={styles.warn}>
+                Google 본인 확인이 끝났습니다. <b>탈퇴를 계속할까요?</b> 모든 데이터와 로그인 계정이 삭제되며 되돌릴 수
+                없습니다.
+              </p>
+              <div className={ledgerStyles.actions}>
+                <Button variant="ghost" onClick={cancelDeleteAccount}>
+                  취소
+                </Button>
+                <Button variant="danger" loading={dangerBusy} onClick={finishAfterReauth}>
+                  탈퇴 완료
+                </Button>
+              </div>
+            </section>
+          ) : !danger ? (
             <div className={ledgerStyles.addRow}>
               <Button variant="secondary" onClick={() => setDanger('data')}>
                 내 데이터 전체 삭제
@@ -440,11 +480,12 @@ export default function SettingsPage() {
                   : '거래처·청구·장부·메일 요청·일정·체크리스트·설정을 모두 지웁니다. 로그인 계정은 남습니다.'}{' '}
                 되돌릴 수 없으니 먼저 <b>백업 파일 내려받기</b>를 권장합니다.
               </p>
-              <TextField
-                label={`확인을 위해 '${dangerWord}'를 입력해 주세요`}
-                value={dangerText}
-                onChange={(e) => setDangerText(e.target.value)}
-              />
+              <ConfirmField word={dangerWord} value={dangerText} onValue={setDangerText} />
+              {danger === 'account' && (
+                <p className={styles.formula} style={{ margin: '-6px 0 12px' }}>
+                  폰에서는 Google 확인 화면으로 이동했다가 이 화면으로 돌아온 뒤, 한 번 더 확인하고 삭제합니다.
+                </p>
+              )}
               <div className={ledgerStyles.actions}>
                 <Button
                   variant="ghost"
@@ -455,13 +496,14 @@ export default function SettingsPage() {
                 >
                   취소
                 </Button>
-                <Button variant="danger" loading={dangerBusy} disabled={dangerText.trim() !== dangerWord} onClick={doDanger}>
+                <Button variant="danger" loading={dangerBusy} disabled={!sameWord(dangerText, dangerWord)} onClick={doDanger}>
                   {danger === 'account' ? '탈퇴하기' : '전체 삭제'}
                 </Button>
               </div>
             </section>
           )}
         </Card>
+        </div>
       </CardGrid>
     </>
   )

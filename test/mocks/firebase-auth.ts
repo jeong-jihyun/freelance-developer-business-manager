@@ -10,7 +10,17 @@ export const onAuthStateChanged = (_a: Auth, cb: (u: User | null) => void) => {
   setTimeout(() => cb(auth.currentUser), 0)
   return () => listeners.delete(cb)
 }
-export const getRedirectResult = async () => null
+// 폰 탈퇴 흐름 흉내: reauthenticateWithRedirect → 새로고침 → getRedirectResult 가 reauthenticate 반환
+export const getRedirectResult = async () => {
+  if (sessionStorage.getItem('mock-reauth') !== '1') return null
+  sessionStorage.removeItem('mock-reauth')
+  return { operationType: 'reauthenticate', user: auth.currentUser }
+}
+export const reauthenticateWithRedirect = async () => {
+  sessionStorage.setItem('mock-reauth', '1')
+  location.reload()
+  await new Promise(() => undefined)
+}
 export class GoogleAuthProvider {
   setCustomParameters() {}
 }
