@@ -1,0 +1,102 @@
+.wrap {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--screen-padding) calc(var(--space-6) + var(--safe-bottom));
+  background: linear-gradient(180deg, #eef2ff 0%, var(--color-canvas) 55%);
+}
+
+.panel {
+  width: min(100%, 400px);
+  text-align: center;
+}
+
+.logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto var(--space-4);
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--color-brand-900) 0 50%, var(--color-brand-600) 50% 100%);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font: 800 26px/1.25 var(--font-family);
+  letter-spacing: -0.6px;
+  color: var(--color-brand-900);
+}
+
+.lead {
+  margin: 0 0 var(--space-5);
+  font: var(--font-body);
+  color: var(--color-muted);
+}
+
+.points {
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4);
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.points li {
+  position: relative;
+  padding: 6px 0 6px 24px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.points li::before {
+  content: '✓';
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  font-weight: 800;
+  color: var(--color-brand-600);
+}
+
+.google {
+  width: 100%;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #d5dbe6;
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+  transition: background var(--motion-fast) ease;
+}
+
+.google:active:not(:disabled) {
+  background: #f3f5f9;
+}
+
+.google:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-input);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.notice {
+  margin: var(--space-5) 0 0;
+  font: var(--font-caption);
+  color: var(--color-muted);
+}

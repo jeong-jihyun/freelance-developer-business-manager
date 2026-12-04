@@ -1,6 +1,13 @@
+import { useState } from 'react'
 import { CalculatorIcon, MailIcon, SettingsIcon } from '../components/icons'
-import { Card, List, ListItem, PageHeader, StatusChip } from '../components/ui'
+import { Card, CardGrid, List, ListItem, PageHeader, StatusChip } from '../components/ui'
+import { Button } from '../components/ui/form'
+import { useToast } from '../components/ui/Toast'
+import { useAuth } from '../features/auth/AuthProvider'
+import { runStorageCheck, type StorageCheckResult } from '../lib/db'
 import { firebaseProjectId, isFirebaseConfigured, missingEnvKeys } from '../lib/firebase'
+import { CURRENT_STAGE } from '../lib/roadmap'
+import { SCHEMA_VERSION } from '../lib/schema'
 
 const MENUS = [
   { Icon: MailIcon, title: '메일 자료 정리', sub: 'UI-06 · 8단계 예정' },
@@ -9,9 +16,54 @@ const MENUS = [
 ]
 
 export default function MorePage() {
+  const { user, signOut } = useAuth()
+  const toast = useToast()
+  const [checking, setChecking] = useState(false)
+  const [check, setCheck] = useState<StorageCheckResult | null>(null)
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
+
+  async function handleCheck() {
+    if (!user) return
+    setChecking(true)
+    const r = await runStorageCheck(user.uid)
+    setCheck(r)
+    setChecking(false)
+    toast.show(r.ok ? '저장 테스트에 성공했습니다.' : r.message, r.ok ? 'success' : 'error')
+  }
+
   return (
     <>
       <PageHeader eyebrow="UI-06~08 · 더보기" title="더보기" description="메일 정리, 세금 계산, 설정 메뉴가 모이는 곳입니다." />
+
+      <CardGrid>
+      <Card title="내 계정">
+        <List>
+          <ListItem
+            title={user?.displayName || '이름 없음'}
+            sub={user?.email ?? ''}
+            aside={<StatusChip tone="success">로그인됨</StatusChip>}
+          />
+        </List>
+        {!confirmSignOut ? (
+          <Button variant="secondary" block onClick={() => setConfirmSignOut(true)} style={{ marginTop: 12 }}>
+            로그아웃
+          </Button>
+        ) : (
+          <div style={{ marginTop: 12 }}>
+            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--color-muted)' }}>
+              로그아웃할까요? 데이터는 계정에 그대로 남아 있습니다.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <Button variant="ghost" onClick={() => setConfirmSignOut(false)}>
+                취소
+              </Button>
+              <Button variant="danger" onClick={() => void signOut()}>
+                로그아웃
+              </Button>
+            </div>
+          </div>
+        )}
+      </Card>
 
       <Card title="메뉴">
         <List>
@@ -49,13 +101,31 @@ export default function MorePage() {
             }
           />
           <ListItem
-            title="로그인·데이터 저장"
-            sub="2단계에서 이메일 매직링크 로그인과 Firestore 저장을 연결합니다."
-            aside={<StatusChip>예정</StatusChip>}
+            title="데이터 저장 테스트"
+            sub={
+              check === null
+                ? '버튼을 누르면 서버에 쓰고 다시 읽어 확인합니다.'
+                : check.ok
+                  ? `정상 · 왕복 ${check.ms}ms`
+                  : check.message
+            }
+            aside={
+              check === null ? (
+                <StatusChip>미확인</StatusChip>
+              ) : check.ok ? (
+                <StatusChip tone="success">정상</StatusChip>
+              ) : (
+                <StatusChip tone="danger">실패</StatusChip>
+              )
+            }
           />
-          <ListItem title="앱 버전" sub={`1단계 빌드 · ${__BUILD_TIME__}`} />
+          <ListItem title="앱 버전" sub={`${CURRENT_STAGE}단계 빌드 · 스키마 v${SCHEMA_VERSION} · ${__BUILD_TIME__}`} />
         </List>
+        <Button variant="secondary" block loading={checking} onClick={handleCheck} style={{ marginTop: 12 }}>
+          {checking ? '확인 중…' : '저장 테스트 실행'}
+        </Button>
       </Card>
+      </CardGrid>
     </>
   )
 }
