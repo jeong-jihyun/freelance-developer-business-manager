@@ -110,7 +110,27 @@ freelance-developer-business-manager/
 - `docs/IT_프리랜서_개인사업자_가이드.md`: 사업자 등록부터 계약, 세금, 보험, 연간 일정, 폐업까지 정리한 실무 참고 문서
 - `docs/프리랜서 개발자 사업 체크.html`: 체크리스트, 달력, 업체, 정산, 메일, 세금 메뉴를 포함한 브라우저 실행형 프로토타입
 
-## 실행 방법
+## 앱 개발 (React + TypeScript + Vite)
+
+10단계 개발 계획에 따라 모바일 우선 웹앱을 저장소 루트에 구현하고 있습니다. 진행 현황은 앱 홈 화면의 "개발 진행 현황"에서 확인할 수 있습니다.
+
+| 구분 | 내용 |
+|---|---|
+| 프론트엔드 | React 19, TypeScript, Vite, React Router |
+| 데이터·인증 | Firebase (Firestore, 이메일 링크 로그인) — 2단계에서 연결 |
+| 배포 | Vercel (단계별 브랜치 미리보기 → 컨펌 후 main 반영) |
+
+```bash
+npm install
+cp .env.example .env.local   # Firebase 웹 설정값 입력
+npm run dev                  # http://localhost:5173
+npm run build                # 타입 검사 + 프로덕션 빌드
+```
+
+- Firebase 설정값은 저장소에 커밋하지 않고 Vercel 환경변수(`VITE_FIREBASE_*`)로 주입합니다.
+- `firestore.rules`: 사용자별 데이터 분리 보안 규칙 초안 (2단계에서 확정·적용)
+
+## 실행 방법 (기존 HTML 프로토타입)
 
 현재 확인된 프로토타입은 별도 패키지 설치나 빌드 과정 없이 HTML 파일을 브라우저에서 열어 실행하는 방식입니다.
 
