@@ -28,7 +28,7 @@ export default function FeedList({ items, today, groupByDate, showDday, onEdit, 
             <div className={styles.item}>
               <span className={`${styles.bar} ${kindClass(f)}`} aria-hidden="true" />
               <div className={styles.itemMain}>
-                <div className={styles.itemKind}>{f.overdue ? '입금 지연' : FEED_LABEL[f.kind]}</div>
+                <div className={styles.itemKind}>{f.overdue ? (f.kind === 'mail' ? '마감 지남' : '입금 지연') : FEED_LABEL[f.kind]}</div>
                 <div className={styles.itemTitle}>{f.link ? <Link to={f.link}>{f.title}</Link> : f.title}</div>
                 {f.sub && <div className={styles.itemSub}>{f.sub}</div>}
               </div>

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { won } from '../../lib/clients'
 import { formatYM, type YM } from '../../lib/dates'
 import type { PeriodSum } from '../../lib/ledger'
@@ -11,17 +12,19 @@ type Props = {
   hasData: boolean
   /** 선택한 월이 속한 연도의 월별 데이터 */
   bars: BarDatum[]
+  /** 선택한 월이 속한 과세기간의 부가세 예상 (8단계) */
+  vat: { label: string; balance: number; hasData: boolean }
 }
 
 /**
  * 이번 달 사업 현황 요약
- * - 매출(5·7단계), 경비(7단계) 연결 / 예상 세금은 8단계에서 연결
+ * - 매출(5·7단계), 경비(7단계), 이번 기 부가세 예상(8단계) 연결
  */
-export default function SummaryCard({ ym, month, hasData, bars }: Props) {
+export default function SummaryCard({ ym, month, hasData, bars, vat }: Props) {
+  const vatValue = !vat.hasData ? '—' : vat.balance >= 0 ? won(vat.balance) : `환급 ${won(-vat.balance)}`
   const metrics = [
     { label: '매출', value: hasData ? won(month.sales) : '—' },
     { label: '경비', value: hasData ? won(month.expense) : '—' },
-    { label: '예상 세금', value: '—' },
   ]
   return (
     <section className={styles.summary} aria-label={`${formatYM(ym)} 사업 현황 요약`}>
@@ -36,6 +39,10 @@ export default function SummaryCard({ ym, month, hasData, bars }: Props) {
             <div className={styles.metricValue}>{m.value}</div>
           </div>
         ))}
+        <Link to="/more/tax" className={styles.metricLink} aria-label={`${vat.label} 부가세 예상 ${vatValue}, 세금 계산 열기`}>
+          <div className={styles.metricLabel}>{vat.label} 부가세 예상 ›</div>
+          <div className={styles.metricValue}>{vatValue}</div>
+        </Link>
       </div>
       <MonthlyBars
         onDark
@@ -53,7 +60,7 @@ export default function SummaryCard({ ym, month, hasData, bars }: Props) {
         ) : (
           '아직 이 달 기록이 없습니다. 거래처 청구를 확정하거나 장부에 경비를 입력하면 표시됩니다.'
         )}{' '}
-        예상 세금은 8단계에서 연결됩니다.
+        부가세 예상은 받은 부가세 − 경비 부가세(참고)이며, 누르면 세금 계산으로 이동합니다.
       </div>
     </section>
   )
