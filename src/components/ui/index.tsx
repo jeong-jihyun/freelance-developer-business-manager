@@ -78,3 +78,8 @@ export function ListItem({
     </li>
   )
 }
+
+/** 카드 묶음: 넓은 화면(600px 이상)에서 2열로 배치 */
+export function CardGrid({ children }: { children: ReactNode }) {
+  return <div className={styles.cardGrid}>{children}</div>
+}

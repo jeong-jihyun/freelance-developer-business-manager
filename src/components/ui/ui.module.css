@@ -133,4 +133,25 @@
 .itemSub {
   font: var(--font-caption);
   color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+/* 카드 그리드: 모바일 1열, 600px 이상 2열(높이가 다른 카드도 빈틈 없이 쌓이도록 column 레이아웃) */
+.cardGrid > * {
+  break-inside: avoid;
+}
+
+@media (min-width: 600px) {
+  .cardGrid {
+    columns: 2;
+    column-gap: var(--space-4);
+  }
+
+  .cardGrid .card {
+    margin-bottom: var(--space-4);
+  }
+
+  .pageHead {
+    margin-bottom: var(--space-6);
+  }
 }
