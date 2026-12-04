@@ -4,6 +4,8 @@ import {
   getDoc,
   getDocFromServer,
   onSnapshot,
+  query,
+  where,
   serverTimestamp,
   setDoc,
   type DocumentData,
@@ -138,5 +140,39 @@ export function useCollectionData<T extends { id: string }>(path: string | null)
     data: current ? state.data : ([] as T[]),
     error: current ? state.error : null,
     loading: !!path && !!getDb() && !current,
+  }
+}
+
+/**
+ * 연도 단위 컬렉션 구독 (date: 'YYYY-MM-DD' 필드 범위 조회)
+ * 장부처럼 데이터가 쌓이는 컬렉션은 선택한 연도만 불러옵니다.
+ */
+export function useYearCollection<T extends { id: string }>(path: string | null, year: number) {
+  const key = path ? `${path}#${year}` : null
+  const [state, setState] = useState<{ key: string | null; data: T[]; error: string | null }>({
+    key: null,
+    data: [],
+    error: null,
+  })
+  useEffect(() => {
+    const db = getDb()
+    if (!path || !key || !db) return
+    const q = query(collection(db, path), where('date', '>=', `${year}-01-01`), where('date', '<=', `${year}-12-31`))
+    return onSnapshot(
+      q,
+      (snap) =>
+        setState({
+          key,
+          data: snap.docs.map((d) => ({ ...(d.data() as Omit<T, 'id'>), id: d.id }) as T),
+          error: null,
+        }),
+      (err) => setState({ key, data: [], error: describeFirebaseError(err) }),
+    )
+  }, [path, key, year])
+  const current = state.key === key
+  return {
+    data: current ? state.data : ([] as T[]),
+    error: current ? state.error : null,
+    loading: !!key && !!getDb() && !current,
   }
 }

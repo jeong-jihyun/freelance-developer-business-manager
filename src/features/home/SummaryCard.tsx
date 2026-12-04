@@ -1,17 +1,26 @@
 import { won } from '../../lib/clients'
 import { formatYM, type YM } from '../../lib/dates'
-import type { MonthTotals } from '../../lib/billing'
+import type { PeriodSum } from '../../lib/ledger'
+import MonthlyBars, { type BarDatum } from '../ledger/MonthlyBars'
 import styles from './home.module.css'
+
+type Props = {
+  ym: YM
+  /** 선택한 월 집계 (매출 = 확정 청구 + 기타 매출, 경비 = 결제 합계) */
+  month: PeriodSum
+  hasData: boolean
+  /** 선택한 월이 속한 연도의 월별 데이터 */
+  bars: BarDatum[]
+}
 
 /**
  * 이번 달 사업 현황 요약
- * - 매출: 확정된 공급가액 합계 (VAT 제외, 3.3% 거래처는 세전 지급액) — 5단계 연결
- * - 경비: 7단계(장부), 예상 세금: 8단계(세금 계산)에서 연결
+ * - 매출(5·7단계), 경비(7단계) 연결 / 예상 세금은 8단계에서 연결
  */
-export default function SummaryCard({ ym, totals }: { ym: YM; totals: MonthTotals }) {
+export default function SummaryCard({ ym, month, hasData, bars }: Props) {
   const metrics = [
-    { label: '매출', value: totals.count ? won(totals.supply) : '—' },
-    { label: '경비', value: '—' },
+    { label: '매출', value: hasData ? won(month.sales) : '—' },
+    { label: '경비', value: hasData ? won(month.expense) : '—' },
     { label: '예상 세금', value: '—' },
   ]
   return (
@@ -28,17 +37,23 @@ export default function SummaryCard({ ym, totals }: { ym: YM; totals: MonthTotal
           </div>
         ))}
       </div>
-      <div className={styles.summaryNote}>
-        {totals.count ? (
+      <MonthlyBars
+        onDark
+        height={150}
+        title={`${ym.slice(0, 4)}년 월별 매출·경비`}
+        data={bars}
+        highlight={Number(ym.slice(5)) - 1}
+      />
+      <div className={styles.summaryNote} style={{ marginTop: 10 }}>
+        {hasData ? (
           <>
-            매출은 확정된 공급가액 합계(부가세 제외)입니다. 받은 부가세 {won(totals.vat)}
-            {totals.withholding ? ` · 원천징수 ${won(totals.withholding)}` : ''}는 별도입니다.
+            매출은 공급가액(부가세 제외), 경비는 결제 합계입니다. 받은 부가세 {won(month.vatOut)}
+            {month.withholding ? ` · 원천징수 ${won(month.withholding)}` : ''}는 별도입니다.
           </>
         ) : (
-          '아직 확정된 청구가 없습니다. 아래 거래처 청구에서 금액을 확정하면 매출이 표시됩니다.'
-        )}
-        <br />
-        경비는 7단계, 예상 세금은 8단계에서 연결됩니다.
+          '아직 이 달 기록이 없습니다. 거래처 청구를 확정하거나 장부에 경비를 입력하면 표시됩니다.'
+        )}{' '}
+        예상 세금은 8단계에서 연결됩니다.
       </div>
     </section>
   )

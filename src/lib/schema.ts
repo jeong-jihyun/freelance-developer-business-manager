@@ -11,6 +11,7 @@
  * users/{uid}/billings/{clientId}_{yyyy-mm} Billing            ← 프로토타입 S.clients[].m[ym]
  * users/{uid}/expenses/{expenseId}         Expense             ← 프로토타입 S.exp[]
  * users/{uid}/mailTasks/{mailTaskId}       MailTask            ← 프로토타입 S.mails[]
+ * users/{uid}/incomes/{incomeId}           OtherIncome         (신규: 거래처 청구 외 매출)
  * users/{uid}/events/{eventId}             CalendarEvent       (신규: 사용자 일정)
  * users/{uid}/meta/healthcheck             저장 테스트용
  *
@@ -58,6 +59,8 @@ export type StartChecklist = Stamps & {
 export type UserSettings = Stamps & {
   /** 사용자가 추가한 월간 반복 업무 */
   customMonthlyTasks?: { id: string; title: string }[]
+  /** 카드 내역 가져오기 학습: 정규화한 가맹점명 → 경비 분류 */
+  merchantCategories?: Record<string, ExpenseCategory>
 }
 
 export type ClientStatus = 'review' | 'active' | 'ended'
@@ -105,13 +108,50 @@ export type Billing = Stamps & {
   paidAt?: DateString
 }
 
+export type ExpenseCategory =
+  | 'equipment'
+  | 'software'
+  | 'telecom'
+  | 'transport'
+  | 'meals'
+  | 'office'
+  | 'education'
+  | 'rent'
+  | 'insurance'
+  | 'other'
+
+export type EvidenceType = 'card' | 'cashReceipt' | 'taxInvoice' | 'other'
+
+/** 경비 (users/{uid}/expenses) — 금액은 결제 합계(원) */
 export type Expense = Stamps & {
   id: string
+  /** 사용일 YYYY-MM-DD */
+  date: DateString
+  /** 조회·집계용 YYYY-MM (date 에서 파생) */
   ym: YearMonth
   name: string
+  /** 결제 합계(원, 0 초과) */
   amount: number
-  category?: string
-  evidenceMemo?: string
+  category?: ExpenseCategory
+  evidence?: EvidenceType
+  /** 합계에 부가세 포함 → 매입 부가세 참고 계산(10/110) */
+  vatIncluded?: boolean
+  memo?: string
+  /** 가져오기로 만든 기록 ('card') */
+  importedFrom?: 'card'
+}
+
+/** 거래처 청구 외 기타 매출 (users/{uid}/incomes) */
+export type OtherIncome = Stamps & {
+  id: string
+  date: DateString
+  ym: YearMonth
+  name: string
+  /** 공급가액(원, VAT 별도, 0 초과) */
+  amount: number
+  /** 부가세를 별도로 받음(세금계산서 발행) → 공급가액의 10% */
+  vatCharged?: boolean
+  memo?: string
 }
 
 export type MailTaskDoc = { title: string; done: boolean }
@@ -148,6 +188,7 @@ export const paths = {
   clients: (uid: string) => `users/${uid}/clients`,
   billings: (uid: string) => `users/${uid}/billings`,
   expenses: (uid: string) => `users/${uid}/expenses`,
+  incomes: (uid: string) => `users/${uid}/incomes`,
   mailTasks: (uid: string) => `users/${uid}/mailTasks`,
   events: (uid: string) => `users/${uid}/events`,
 } as const
