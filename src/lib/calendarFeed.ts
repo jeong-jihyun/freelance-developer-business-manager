@@ -5,10 +5,10 @@ import { calcBilling } from './billing'
 import { won } from './clients'
 import type { YMD } from './dates'
 import { paymentDueDate } from './paymentTerms'
-import type { Billing, CalendarEvent, Client } from './schema'
+import type { Billing, CalendarEvent, Client, MailTask } from './schema'
 import { getAnnualTaxEvents, getMonthlyInvoiceEvent } from './taxCalendar'
 
-export type FeedKind = 'tax' | 'invoice' | 'payDue' | 'paid' | 'contractEnd' | 'custom'
+export type FeedKind = 'tax' | 'invoice' | 'payDue' | 'paid' | 'contractEnd' | 'mail' | 'custom'
 
 export type FeedItem = {
   id: string
@@ -30,6 +30,7 @@ export const FEED_LABEL: Record<FeedKind, string> = {
   payDue: '입금 예정',
   paid: '입금 완료',
   contractEnd: '계약 종료',
+  mail: '메일 요청',
   custom: '내 일정',
 }
 
@@ -40,10 +41,12 @@ type Input = {
   clients: Client[]
   billings: Billing[]
   events: CalendarEvent[]
+  /** 메일 요청 (8단계): 마감일이 있는 진행 중 요청만 표시 */
+  mailTasks?: MailTask[]
   today: YMD
 }
 
-export function buildFeed({ years, clients, billings, events, today }: Input): FeedItem[] {
+export function buildFeed({ years, clients, billings, events, mailTasks = [], today }: Input): FeedItem[] {
   const items: FeedItem[] = []
   const clientById = new Map(clients.map((c) => [c.id, c]))
 
@@ -106,6 +109,20 @@ export function buildFeed({ years, clients, billings, events, today }: Input): F
     }
   }
 
+  for (const t of mailTasks) {
+    if (t.done || !t.due) continue
+    const left = t.docs.filter((d) => !d.done).length
+    items.push({
+      id: `mail-${t.id}`,
+      date: t.due,
+      kind: 'mail',
+      title: `마감 · ${t.title}`,
+      sub: [t.clientName, t.docs.length ? `남은 서류 ${left}/${t.docs.length}` : null].filter(Boolean).join(' · ') || '메일 요청',
+      link: '/more/mail',
+      overdue: t.due < today,
+    })
+  }
+
   for (const e of events) {
     items.push({ id: `ev-${e.id}`, date: e.date, kind: 'custom', title: e.title, sub: e.memo, event: e })
   }
@@ -115,3 +132,6 @@ export function buildFeed({ years, clients, billings, events, today }: Input): F
 
 /** 입금 예정일이 지난 미입금 건 */
 export const overduePayments = (feed: FeedItem[]) => feed.filter((f) => f.kind === 'payDue' && f.overdue)
+
+/** 마감이 지난 진행 중 메일 요청 */
+export const overdueMails = (feed: FeedItem[]) => feed.filter((f) => f.kind === 'mail' && f.overdue)

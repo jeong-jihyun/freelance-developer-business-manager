@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CalculatorIcon, MailIcon, SettingsIcon } from '../components/icons'
+import { Link } from 'react-router-dom'
+import { CalculatorIcon, ChevronRightIcon, MailIcon, SettingsIcon } from '../components/icons'
 import { Card, CardGrid, List, ListItem, PageHeader, StatusChip } from '../components/ui'
 import { Button } from '../components/ui/form'
 import { useToast } from '../components/ui/Toast'
@@ -13,9 +14,9 @@ const STATUS_LABEL = { done: '완료', current: '진행 중', todo: '예정' } a
 const STATUS_TONE = { done: 'success', current: 'info', todo: 'neutral' } as const
 
 const MENUS = [
-  { Icon: MailIcon, title: '메일 자료 정리', sub: 'UI-06 · 8단계 예정' },
-  { Icon: CalculatorIcon, title: '세금 추정 계산', sub: 'UI-07 · 8단계 예정' },
-  { Icon: SettingsIcon, title: '설정·데이터', sub: 'UI-08 · 9단계 예정' },
+  { Icon: MailIcon, title: '메일 자료 정리', sub: '메일 붙여넣기 → 요청·마감일·서류 체크', to: '/more/mail' },
+  { Icon: CalculatorIcon, title: '세금 추정 계산', sub: '종합소득세 · 부가세 · 월 실수령', to: '/more/tax' },
+  { Icon: SettingsIcon, title: '설정·데이터', sub: 'UI-08 · 9단계 예정', to: '' },
 ]
 
 export default function MorePage() {
@@ -70,17 +71,24 @@ export default function MorePage() {
 
       <Card title="메뉴">
         <List>
-          {MENUS.map(({ Icon, title, sub }) => (
+          {MENUS.map(({ Icon, title, sub, to }) => (
             <ListItem
               key={title}
               title={
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <Icon size={20} />
-                  {title}
-                </span>
+                to ? (
+                  <Link to={to} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, color: 'inherit', textDecoration: 'none' }}>
+                    <Icon size={20} />
+                    {title}
+                  </Link>
+                ) : (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <Icon size={20} />
+                    {title}
+                  </span>
+                )
               }
               sub={sub}
-              aside={<StatusChip>준비 중</StatusChip>}
+              aside={to ? <ChevronRightIcon size={18} /> : <StatusChip>준비 중</StatusChip>}
             />
           ))}
         </List>

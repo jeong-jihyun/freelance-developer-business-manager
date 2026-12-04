@@ -8,11 +8,11 @@ import EventForm from '../features/schedule/EventForm'
 import FeedList from '../features/schedule/FeedList'
 import MonthCalendar from '../features/schedule/MonthCalendar'
 import StartChecklist from '../features/schedule/StartChecklist'
-import { buildFeed, overduePayments, type FeedItem } from '../lib/calendarFeed'
+import { buildFeed, overdueMails, overduePayments, type FeedItem } from '../lib/calendarFeed'
 import { describeFirebaseError, useCollectionData } from '../lib/db'
 import { addMonths, formatShortDate, parseYMD, toYM, toYMD, type YMD } from '../lib/dates'
 import { deleteEvent } from '../lib/events'
-import { paths, type CalendarEvent } from '../lib/schema'
+import { paths, type CalendarEvent, type MailTask } from '../lib/schema'
 
 const UPCOMING_DAYS = 30
 
@@ -23,6 +23,7 @@ export default function SchedulePage() {
   const toast = useToast()
   const { clients, billings } = useClients()
   const events = useCollectionData<CalendarEvent>(uid ? paths.events(uid) : null)
+  const mailTasks = useCollectionData<MailTask>(uid ? paths.mailTasks(uid) : null)
 
   const [today] = useState(() => toYMD(new Date()))
   const [ym, setYm] = useState(() => today.slice(0, 7))
@@ -35,8 +36,8 @@ export default function SchedulePage() {
     const y = Number(ym.slice(0, 4))
     const ty = Number(today.slice(0, 4))
     const years = [...new Set([y - 1, y, y + 1, ty, ty + 1])]
-    return buildFeed({ years, clients, billings, events: events.data, today })
-  }, [ym, today, clients, billings, events.data])
+    return buildFeed({ years, clients, billings, events: events.data, mailTasks: mailTasks.data, today })
+  }, [ym, today, clients, billings, events.data, mailTasks.data])
 
   const byDate = useMemo(() => {
     const m = new Map<YMD, FeedItem[]>()
@@ -46,7 +47,7 @@ export default function SchedulePage() {
 
   const upcoming = useMemo(() => {
     const end = toYMD(new Date(parseYMD(today).getTime() + UPCOMING_DAYS * 86_400_000))
-    return [...overduePayments(feed), ...feed.filter((f) => f.date >= today && f.date <= end)]
+    return [...overduePayments(feed), ...overdueMails(feed), ...feed.filter((f) => f.date >= today && f.date <= end)]
   }, [feed, today])
 
   const dayItems = byDate.get(selected) ?? []

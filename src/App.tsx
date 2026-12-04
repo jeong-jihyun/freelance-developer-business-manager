@@ -7,7 +7,9 @@ import ClientsLayout, { ClientsIndexPane } from './features/clients/ClientsLayou
 import HomePage from './pages/HomePage'
 import CardImportPage from './pages/CardImportPage'
 import LedgerPage from './pages/LedgerPage'
+import MailPage from './pages/MailPage'
 import MorePage from './pages/MorePage'
+import TaxPage from './pages/TaxPage'
 import SchedulePage from './pages/SchedulePage'
 
 export default function App() {
@@ -26,6 +28,8 @@ export default function App() {
         <Route path="ledger" element={<LedgerPage />} />
         <Route path="ledger/import" element={<CardImportPage />} />
         <Route path="more" element={<MorePage />} />
+        <Route path="more/mail" element={<MailPage />} />
+        <Route path="more/tax" element={<TaxPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

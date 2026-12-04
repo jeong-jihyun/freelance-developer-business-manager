@@ -1,0 +1,305 @@
+/* 8단계: 메일 정리 · 세금 계산 공통 */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--touch-target);
+  margin: -8px 0 4px -6px;
+  padding: 0 6px;
+  color: var(--color-brand-600);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.body {
+  min-height: 180px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.privacy {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 var(--space-4);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-neutral-bg);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.warn {
+  margin: 0 0 var(--space-4);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-warning-bg);
+  color: #7a4a08;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.count {
+  margin: -10px 0 var(--space-3);
+  text-align: right;
+  font-size: 12px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -8px 0 var(--space-4);
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.chipOn {
+  border-color: var(--color-brand-600);
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+.docRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.docInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d5dbe6;
+  border-radius: var(--radius-input);
+  font-size: 15px;
+}
+
+.iconBtn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.addDoc {
+  min-height: 40px;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand-600);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 정리한 요청 목록 */
+.task {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.task:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.taskHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.taskTitle {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--color-brand-900);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.taskDone .taskTitle {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.taskMeta {
+  margin: 2px 0 6px;
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+
+.taskSummary {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.docCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.docCheck input:checked + span {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.taskActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.linkBtn {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand-600);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.linkDanger {
+  color: var(--color-danger);
+}
+
+/* 세금 계산 */
+.kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 14px;
+  border-bottom: 1px solid #f0f3f8;
+}
+
+.kv:last-child {
+  border-bottom: 0;
+}
+
+.kv span {
+  color: var(--color-muted);
+  min-width: 0;
+}
+
+.kv b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.kvSub {
+  display: block;
+  font-size: 11.5px;
+}
+
+.result {
+  margin: var(--space-3) 0 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--color-neutral-bg);
+}
+
+.resultMain {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #d9e0ec;
+}
+
+.resultMain span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.resultMain b {
+  font: var(--font-amount);
+  font-variant-numeric: tabular-nums;
+}
+
+.pay {
+  color: var(--color-warning);
+}
+
+.refund {
+  color: var(--color-success);
+}
+
+.seg2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--color-neutral-bg);
+  margin-bottom: var(--space-4);
+}
+
+.ledgerBtn {
+  margin: -4px 0 var(--space-4);
+}
+
+.formula {
+  margin: var(--space-3) 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* 실수령 막대: 색 + 항목 이름 목록을 함께 표시 (색만으로 구분하지 않음) */
+.stack {
+  display: flex;
+  height: 14px;
+  margin: 10px 0 6px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--color-border);
+  gap: 2px;
+}
+
+.stack i {
+  display: block;
+  height: 100%;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
