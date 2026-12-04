@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
-import { CalendarIcon, ClientsIcon, LedgerIcon } from './components/icons'
+import { CalendarIcon, LedgerIcon } from './components/icons'
+import ClientDetail from './features/clients/ClientDetail'
+import ClientForm from './features/clients/ClientForm'
+import ClientsLayout, { ClientsIndexPane } from './features/clients/ClientsLayout'
 import HomePage from './pages/HomePage'
 import MorePage from './pages/MorePage'
 import PlaceholderPage from './pages/PlaceholderPage'
@@ -23,19 +26,12 @@ export default function App() {
             />
           }
         />
-        <Route
-          path="clients"
-          element={
-            <PlaceholderPage
-              eyebrow="UI-03·04 · 거래처"
-              title="거래처"
-              description="거래처와 계약, 월별 청구 상태를 관리합니다."
-              icon={<ClientsIcon size={26} />}
-              stageNo={4}
-              features={['거래처 등록·검색', '계약 체크', '월별 청구(5단계)']}
-            />
-          }
-        />
+        <Route path="clients" element={<ClientsLayout />}>
+          <Route index element={<ClientsIndexPane />} />
+          <Route path="new" element={<ClientForm key="new" />} />
+          <Route path=":clientId" element={<ClientDetail />} />
+          <Route path=":clientId/edit" element={<ClientForm key="edit" />} />
+        </Route>
         <Route
           path="ledger"
           element={

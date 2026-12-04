@@ -60,13 +60,26 @@ export type UserSettings = Stamps & {
   customMonthlyTasks?: { id: string; title: string }[]
 }
 
+export type ClientStatus = 'review' | 'active' | 'ended'
+export type ContractType = 'monthly' | 'project' | 'maintenance' | 'other'
+
 export type Client = Stamps & {
   id: string
   name: string
-  /** 사업자등록번호(선택) */
+  /** 상태: 계약 검토 / 진행 중 / 거래 종료 (사용자 직접 선택) */
+  status: ClientStatus
+  contractType?: ContractType
+  /** 계약 기간 */
+  startDate?: DateString
+  endDate?: DateString
+  /** 기본 월 공급가액(원, VAT 별도) — 월별 청구 기본값 */
+  defaultSupplyAmount?: number
+  /** 지급 조건 (예: 익월 말일) */
+  paymentTerms?: string
+  /** 사업자등록번호(선택, 숫자 10자리) */
   businessNo?: string
   contactMemo?: string
-  /** 원청 통보·계약 체크 (키: CONTRACT_CHECK 항목 id) */
+  /** 원청 통보·계약 체크 (키: CONTRACT_CHECKS 항목 id) */
   contractChecks: Record<string, boolean>
 }
 

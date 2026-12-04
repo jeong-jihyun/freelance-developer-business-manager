@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:mock": "vite --config vite.mock.config.ts",
+    "build:mock": "vite build --config vite.mock.config.ts --outDir dist-mock"
   },
   "dependencies": {
     "firebase": "^13.4.0",
