@@ -231,6 +231,10 @@
   margin-bottom: var(--space-3);
 }
 
+.segment2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .segBtn {
   min-height: 40px;
   border: 0;

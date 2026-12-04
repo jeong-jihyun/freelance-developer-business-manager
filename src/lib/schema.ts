@@ -61,6 +61,8 @@ export type UserSettings = Stamps & {
 }
 
 export type ClientStatus = 'review' | 'active' | 'ended'
+/** 과세 방식: 세금계산서(VAT 10% 별도) / 3.3% 원천징수(사업소득) */
+export type TaxMode = 'invoice' | 'withholding'
 export type ContractType = 'monthly' | 'project' | 'maintenance' | 'other'
 
 export type Client = Stamps & {
@@ -69,6 +71,8 @@ export type Client = Stamps & {
   /** 상태: 계약 검토 / 진행 중 / 거래 종료 (사용자 직접 선택) */
   status: ClientStatus
   contractType?: ContractType
+  /** 과세 방식 (없으면 세금계산서) */
+  taxMode?: TaxMode
   /** 계약 기간 */
   startDate?: DateString
   endDate?: DateString
@@ -84,14 +88,21 @@ export type Client = Stamps & {
 }
 
 export type Billing = Stamps & {
+  /** 문서 id = `${clientId}_${ym}` */
+  id: string
   clientId: string
   ym: YearMonth
-  /** 공급가액(원, VAT 별도) */
+  /** 공급가액(원, VAT 별도). 3.3% 거래처는 세전 지급액 */
   supplyAmount: number
-  /** 적용 VAT 비율 (기본 0.1) */
+  /** 저장 시점의 과세 방식 */
+  taxMode: TaxMode
+  /** 적용 VAT 비율 (세금계산서 0.1, 원천징수 0) */
   vatRate: number
+  /** 세금계산서 발행 여부 (원천징수 거래처는 사용 안 함) */
   invoiceIssued: boolean
   paid: boolean
+  /** 입금일 */
+  paidAt?: DateString
 }
 
 export type Expense = Stamps & {

@@ -15,9 +15,11 @@ import {
   setContractCheck,
   won,
 } from '../../lib/clients'
+import { TAX_MODE_LABEL, clientTaxMode } from '../../lib/billing'
 import { describeFirebaseError } from '../../lib/db'
 import type { ClientStatus } from '../../lib/schema'
 import homeStyles from '../home/home.module.css'
+import ClientBillings from '../billing/ClientBillings'
 import BackToList from './BackToList'
 import { useClients } from './ClientsContext'
 import styles from './clients.module.css'
@@ -27,7 +29,7 @@ const STATUSES: ClientStatus[] = ['review', 'active', 'ended']
 /** UI-04 거래처 상세: 기본 정보 · 상태 · 계약 체크 · 완전 삭제 */
 export default function ClientDetail() {
   const { clientId = '' } = useParams()
-  const { clients, loading, uid } = useClients()
+  const { clients, billings, loading, uid } = useClients()
   const toast = useToast()
   const navigate = useNavigate()
   const client = clients.find((c) => c.id === clientId)
@@ -85,12 +87,18 @@ export default function ClientDetail() {
   }
 
   const info: [string, string | undefined][] = [
+    ['과세 방식', TAX_MODE_LABEL[clientTaxMode(client)]],
     ['계약 형태', client.contractType ? CONTRACT_TYPE_LABEL[client.contractType] : undefined],
     [
       '계약 기간',
       client.startDate || client.endDate ? `${client.startDate ?? '미정'} ~ ${client.endDate ?? '미정'}` : undefined,
     ],
-    ['기본 월 공급가액', client.defaultSupplyAmount != null ? `${won(client.defaultSupplyAmount)} (VAT 별도)` : undefined],
+    [
+      clientTaxMode(client) === 'withholding' ? '기본 월 지급액' : '기본 월 공급가액',
+      client.defaultSupplyAmount != null
+        ? `${won(client.defaultSupplyAmount)} ${clientTaxMode(client) === 'withholding' ? '(세전)' : '(VAT 별도)'}`
+        : undefined,
+    ],
     ['지급 조건', client.paymentTerms],
     ['사업자등록번호', client.businessNo ? formatBusinessNo(client.businessNo) : undefined],
     ['담당자·메모', client.contactMemo],
@@ -137,7 +145,7 @@ export default function ClientDetail() {
           {info.map(([k, v]) => (
             <div key={k} style={{ display: 'contents' }}>
               <dt>{k}</dt>
-              <dd className={k.includes('공급가액') ? styles.amount : ''}>
+              <dd className={k.startsWith('기본 월') ? styles.amount : ''}>
                 {v ?? <span style={{ color: '#a3abbb', fontWeight: 400 }}>미입력</span>}
               </dd>
             </div>
@@ -189,16 +197,12 @@ export default function ClientDetail() {
         </p>
       </Card>
 
-      <Card title="월별 청구">
-        <p style={{ margin: 0, fontSize: 13, color: 'var(--color-muted)' }}>
-          월별 공급가액·세금계산서 발행·입금 확인은 5단계에서 이곳에 추가됩니다.
-        </p>
-      </Card>
+      <ClientBillings uid={uid} client={client} billings={billings} />
 
       <section className={styles.dangerZone} aria-label="거래처 완전 삭제">
         <p className={styles.dangerTitle}>거래처 완전 삭제</p>
         <p className={styles.dangerText}>
-          거래처와 이 거래처의 월별 청구 기록이 모두 지워지며 되돌릴 수 없습니다. 기록을 남기려면 상태를 '거래
+          거래처와 이 거래처의 월별 청구 기록이 모두 지워지고 매출 합계에서도 빠지며 되돌릴 수 없습니다. 기록을 남기려면 상태를 '거래
           종료'로 바꾸세요.
         </p>
         {!confirmOpen ? (

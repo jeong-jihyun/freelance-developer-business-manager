@@ -1,12 +1,16 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronRightIcon } from '../components/icons'
 import { CardGrid } from '../components/ui'
 import { useAuth } from '../features/auth/AuthProvider'
-import AlertBanner from '../features/home/AlertBanner'
+import HomeBillings from '../features/billing/HomeBillings'
+import { useClients } from '../features/clients/ClientsContext'
+import AlertBanner, { type ExtraAlert } from '../features/home/AlertBanner'
 import MonthlyChecklist from '../features/home/MonthlyChecklist'
 import SummaryCard from '../features/home/SummaryCard'
 import styles from '../features/home/home.module.css'
+import { monthTotals, unissuedInvoices } from '../lib/billing'
 import { addMonths, formatLongToday, formatYM, toYM } from '../lib/dates'
+import { getMonthlyInvoiceEvent } from '../lib/taxCalendar'
 
 /** UI-01 홈: 인사말 · 알림 배너 · 월 선택 · 요약 카드 · 월간 체크리스트 */
 export default function HomePage() {
@@ -16,6 +20,20 @@ export default function HomePage() {
   const thisMonth = toYM(today)
   const [ym, setYm] = useState(thisMonth)
   const name = user?.displayName?.trim()
+  const { clients, billings } = useClients()
+  const totals = useMemo(() => monthTotals(billings, ym), [billings, ym])
+
+  // 지난달 공급분 세금계산서 미발행 거래처 → 이번 달 발급 기한까지 알림
+  const extraAlerts = useMemo<ExtraAlert[]>(() => {
+    const deadline = getMonthlyInvoiceEvent(today.getFullYear(), today.getMonth() + 1).date
+    const prevYm = addMonths(thisMonth, -1)
+    return unissuedInvoices(billings, clients, prevYm).map(({ client }) => ({
+      id: `unissued-${client.id}-${prevYm}`,
+      title: `세금계산서 미발행 · ${client.name}`,
+      sub: `${formatYM(prevYm)} 공급분 · 발행 후 거래처 청구에서 체크`,
+      date: deadline,
+    }))
+  }, [billings, clients, thisMonth, today])
 
   return (
     <>
@@ -24,7 +42,7 @@ export default function HomePage() {
         <p className={styles.today}>{formatLongToday(today)}</p>
       </div>
 
-      <AlertBanner today={today} />
+      <AlertBanner today={today} extra={extraAlerts} />
 
       <div className={styles.monthBar}>
         <h2 className={styles.monthLabel} aria-live="polite">
@@ -56,7 +74,8 @@ export default function HomePage() {
       </div>
 
       <CardGrid>
-        <SummaryCard ym={ym} />
+        <SummaryCard ym={ym} totals={totals} />
+        <HomeBillings ym={ym} />
         {user && <MonthlyChecklist uid={user.uid} ym={ym} />}
       </CardGrid>
     </>
