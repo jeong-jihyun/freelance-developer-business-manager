@@ -1,0 +1,136 @@
+/* 디자인 시스템 4. 컴포넌트 규격 */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.cardTitle {
+  margin: 0 0 var(--space-2);
+  font: var(--font-section);
+  color: var(--color-brand-900);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--color-neutral-bg);
+  color: #5e6a7e;
+}
+
+.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.info {
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+.pageHead {
+  margin-bottom: var(--space-5);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--color-brand-600);
+}
+
+.pageTitle {
+  margin: 4px 0 6px;
+  font: var(--font-title);
+  letter-spacing: -0.5px;
+  color: var(--color-brand-900);
+}
+
+.pageDesc {
+  margin: 0;
+  font: var(--font-caption);
+  color: var(--color-muted);
+}
+
+.empty {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.emptyIcon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-3);
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+.emptyTitle {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-brand-900);
+}
+
+.emptyText {
+  margin: 0;
+  font: var(--font-caption);
+  color: var(--color-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.listItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid #f0f2f6;
+}
+
+.listItem:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.itemMain {
+  min-width: 0;
+}
+
+.itemTitle {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.itemSub {
+  font: var(--font-caption);
+  color: var(--color-muted);
+}
