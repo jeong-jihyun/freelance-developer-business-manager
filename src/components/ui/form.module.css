@@ -1,0 +1,158 @@
+/* 디자인 시스템 4. Primary Button / Text Field */
+.button {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-button);
+  font-size: 14.5px;
+  font-weight: 700;
+  transition: background var(--motion-fast) ease, opacity var(--motion-fast) ease;
+}
+
+.primary {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+
+.primary:active:not(:disabled) {
+  background: #3755cc;
+}
+
+.secondary {
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.block {
+  width: 100%;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.field {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #d5dbe6;
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  font-size: 16px; /* iOS 자동 확대 방지 */
+  outline: none;
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+}
+
+.input:focus {
+  border-color: var(--color-brand-600);
+  box-shadow: 0 0 0 3px rgba(69, 104, 232, 0.12);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.input:disabled {
+  background: #f5f7fa;
+  color: var(--color-muted);
+}
+
+.hint {
+  margin-top: 6px;
+  font: var(--font-caption);
+  color: var(--color-muted);
+}
+
+.errorText {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.errorText::before {
+  content: '⚠ ';
+}
+
+/* Toast */
+.toastRegion {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 12px);
+  transform: translateX(-50%);
+  width: min(calc(100% - 32px), calc(var(--content-max) - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-brand-900);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(23, 36, 58, 0.2);
+  animation: rise var(--motion-base) ease;
+}
+
+.toastError {
+  background: var(--color-danger);
+}
+
+.toastSuccess {
+  background: var(--color-success);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

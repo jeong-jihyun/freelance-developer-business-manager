@@ -8,11 +8,11 @@ export type Stage = {
   status: StageStatus
 }
 
-export const CURRENT_STAGE = 1
+export const CURRENT_STAGE = 2
 
 export const ROADMAP: Stage[] = [
-  { no: 1, title: '기반 구축', scope: '기술 스택, 디자인 토큰, 앱 셸(앱바·하단 탭)', status: 'current' },
-  { no: 2, title: '데이터 계층·로그인', scope: 'Firebase 매직링크 로그인, 저장 스키마, 공통 컴포넌트', status: 'todo' },
+  { no: 1, title: '기반 구축', scope: '기술 스택, 디자인 토큰, 앱 셸(앱바·하단 탭)', status: 'done' },
+  { no: 2, title: '데이터 계층·로그인', scope: 'Google 로그인, 저장 스키마, 공통 컴포넌트', status: 'current' },
   { no: 3, title: '홈', scope: '이번 달 대시보드, 월간 체크리스트, 알림 배너', status: 'todo' },
   { no: 4, title: '거래처', scope: '거래처 목록·상세, 계약 체크', status: 'todo' },
   { no: 5, title: '월별 청구', scope: '공급가액·VAT, 발행·입금 상태', status: 'todo' },

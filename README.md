@@ -117,7 +117,7 @@ freelance-developer-business-manager/
 | 구분 | 내용 |
 |---|---|
 | 프론트엔드 | React 19, TypeScript, Vite, React Router |
-| 데이터·인증 | Firebase (Firestore, 이메일 링크 로그인) — 2단계에서 연결 |
+| 데이터·인증 | Firebase (Firestore, Google 로그인) |
 | 배포 | Vercel (단계별 브랜치 미리보기 → 컨펌 후 main 반영) |
 
 ```bash
@@ -128,7 +128,8 @@ npm run build                # 타입 검사 + 프로덕션 빌드
 ```
 
 - Firebase 설정값은 저장소에 커밋하지 않고 Vercel 환경변수(`VITE_FIREBASE_*`)로 주입합니다.
-- `firestore.rules`: 사용자별 데이터 분리 보안 규칙 초안 (2단계에서 확정·적용)
+- `firestore.rules`: 사용자별 데이터 분리 보안 규칙 (Firebase 콘솔 > Firestore > 규칙에 적용)
+- `src/lib/schema.ts`: Firestore 데이터 스키마 v1 (기존 HTML 프로토타입 항목과 1:1 대응)
 
 ## 실행 방법 (기존 HTML 프로토타입)
 

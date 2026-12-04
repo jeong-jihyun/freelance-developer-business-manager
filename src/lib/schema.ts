@@ -1,0 +1,121 @@
+/**
+ * Firestore 데이터 스키마 v1
+ *
+ * 모든 데이터는 users/{uid} 아래에만 저장됩니다. (firestore.rules 로 본인만 접근)
+ *
+ * users/{uid}                              UserProfile
+ * users/{uid}/monthlyTasks/{yyyy-mm}       MonthlyTasks        ← 프로토타입 S.tasks[ym]
+ * users/{uid}/meta/startChecklist          StartChecklist      ← 프로토타입 S.start
+ * users/{uid}/clients/{clientId}           Client              ← 프로토타입 S.clients[] (chk)
+ * users/{uid}/billings/{clientId}_{yyyy-mm} Billing            ← 프로토타입 S.clients[].m[ym]
+ * users/{uid}/expenses/{expenseId}         Expense             ← 프로토타입 S.exp[]
+ * users/{uid}/mailTasks/{mailTaskId}       MailTask            ← 프로토타입 S.mails[]
+ * users/{uid}/events/{eventId}             CalendarEvent       (신규: 사용자 일정)
+ * users/{uid}/meta/healthcheck             저장 테스트용
+ *
+ * 금액은 KRW 정수(원), 월은 'YYYY-MM', 날짜는 'YYYY-MM-DD' 문자열. (API 설계서 1. 설계 원칙)
+ */
+import type { Timestamp } from 'firebase/firestore'
+
+export const SCHEMA_VERSION = 1
+
+/** 'YYYY-MM' */
+export type YearMonth = string
+/** 'YYYY-MM-DD' */
+export type DateString = string
+
+type Stamps = {
+  createdAt?: Timestamp
+  updatedAt?: Timestamp
+}
+
+export type BusinessType = 'freelancer' | 'sole_proprietor'
+
+export type UserProfile = Stamps & {
+  schemaVersion: number
+  email: string | null
+  displayName: string | null
+  /** 사업 형태: 프리랜서(3.3%) / 개인사업자 */
+  businessType?: BusinessType
+  businessName?: string
+  /** 사업 개시일 */
+  startDate?: DateString
+  lastLoginAt?: Timestamp
+}
+
+/** 월간 반복 업무 체크 (키: MONTHLY_TASK 항목 id) */
+export type MonthlyTasks = Stamps & {
+  checks: Record<string, boolean>
+}
+
+/** 사업 시작 체크리스트 (키: START_CHECK 항목 id) */
+export type StartChecklist = Stamps & {
+  checks: Record<string, boolean>
+}
+
+export type Client = Stamps & {
+  id: string
+  name: string
+  /** 사업자등록번호(선택) */
+  businessNo?: string
+  contactMemo?: string
+  /** 원청 통보·계약 체크 (키: CONTRACT_CHECK 항목 id) */
+  contractChecks: Record<string, boolean>
+}
+
+export type Billing = Stamps & {
+  clientId: string
+  ym: YearMonth
+  /** 공급가액(원, VAT 별도) */
+  supplyAmount: number
+  /** 적용 VAT 비율 (기본 0.1) */
+  vatRate: number
+  invoiceIssued: boolean
+  paid: boolean
+}
+
+export type Expense = Stamps & {
+  id: string
+  ym: YearMonth
+  name: string
+  amount: number
+  category?: string
+  evidenceMemo?: string
+}
+
+export type MailTaskDoc = { title: string; done: boolean }
+
+export type MailTask = Stamps & {
+  id: string
+  clientId?: string
+  clientName?: string
+  title: string
+  summary: string
+  due?: DateString
+  docs: MailTaskDoc[]
+  done: boolean
+}
+
+export type CalendarEventType = 'tax' | 'billing' | 'payment' | 'custom'
+
+export type CalendarEvent = Stamps & {
+  id: string
+  title: string
+  date: DateString
+  type: CalendarEventType
+  memo?: string
+}
+
+/** 컬렉션 경로 헬퍼 */
+export const paths = {
+  user: (uid: string) => `users/${uid}`,
+  monthlyTasks: (uid: string) => `users/${uid}/monthlyTasks`,
+  meta: (uid: string) => `users/${uid}/meta`,
+  clients: (uid: string) => `users/${uid}/clients`,
+  billings: (uid: string) => `users/${uid}/billings`,
+  expenses: (uid: string) => `users/${uid}/expenses`,
+  mailTasks: (uid: string) => `users/${uid}/mailTasks`,
+  events: (uid: string) => `users/${uid}/events`,
+} as const
+
+export const billingId = (clientId: string, ym: YearMonth) => `${clientId}_${ym}`

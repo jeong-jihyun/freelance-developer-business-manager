@@ -1,11 +1,25 @@
 rules_version = '2';
 
-// PRJ-0454 Firestore 보안 규칙 (초안 — 2단계에서 확정 후 Firebase 콘솔에 적용)
+// PRJ-0454 Firestore 보안 규칙 v1 (2단계 확정)
 // 원칙: 로그인한 사용자는 자기 uid 경로(users/{uid}/...)만 읽고 쓸 수 있다. (API 설계서 5. 보안)
+// 적용: Firebase 콘솔 > Firestore > 규칙 탭에 전체 붙여넣기 후 '게시'
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // 사용자 프로필 문서
+    match /users/{userId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.schemaVersion is int;
+    }
+
+    // 사용자 하위 데이터 (거래처, 청구, 경비, 일정, 체크리스트, 메일 정리 등)
+    match /users/{userId}/{collection}/{docId} {
+      allow read, write: if isOwner(userId);
     }
 
     // 그 외 경로는 모두 차단
