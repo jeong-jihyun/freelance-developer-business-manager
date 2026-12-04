@@ -103,7 +103,7 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='분석하기').click()
     expect(pg.get_by_role('heading', name='검토 · 5건')).to_be_visible()  # 입금 1건 제외
     expect(row(pg, 'KB카드출금').get_by_text('카드대금 — 카드 경비와 중복될 수 있음')).to_be_visible()
-    expect(row(pg, '정지현').get_by_text('본인 계좌 이체')).to_be_visible()
+    expect(row(pg, '홍길동').get_by_text('본인 계좌 이체')).to_be_visible()
     expect(row(pg, '7221151847063').get_by_text('계좌로 이체 — 용도 확인 필요')).to_be_visible()
     expect(row(pg, '２５１１국민연금').get_by_label('２５１１국민연금 분류')).to_have_value('insurance')
     expect(row(pg, '테스트공유오피스').get_by_label('테스트공유오피스 분류')).to_have_value('rent')
