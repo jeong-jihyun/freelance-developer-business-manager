@@ -1,0 +1,360 @@
+/* ---------- 인사말 ---------- */
+.greeting {
+  margin-bottom: var(--space-5);
+}
+
+.hello {
+  margin: 0;
+  font: 800 22px/1.35 var(--font-family);
+  letter-spacing: -0.5px;
+  color: var(--color-brand-900);
+}
+
+.today {
+  margin: 4px 0 0;
+  font: var(--font-caption);
+  color: var(--color-muted);
+}
+
+/* ---------- 알림 배너 ---------- */
+.alerts {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: #fffaf0;
+  border: 1px solid #f3dfb8;
+}
+
+.alertsCalm {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.alertsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-warning);
+}
+
+.alertsCalm .alertsHead {
+  color: var(--color-muted);
+}
+
+.alertList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.alertItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 0;
+  border-top: 1px dashed #efdcb6;
+}
+
+.alertsCalm .alertItem {
+  border-top-color: var(--color-border);
+}
+
+.alertItem:first-child {
+  border-top: 0;
+}
+
+.alertText {
+  flex: 1;
+  min-width: 0;
+}
+
+.alertTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.alertSub {
+  font: var(--font-caption);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.disclaimer {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+/* ---------- 월 선택 ---------- */
+.monthBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.monthLabel {
+  margin: 0;
+  font: var(--font-section);
+  color: var(--color-brand-900);
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.monthBtn {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-brand-900);
+}
+
+.thisMonth {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- 요약 카드 ---------- */
+.summary {
+  background: linear-gradient(135deg, var(--color-brand-600), #3550c9);
+  color: #fff;
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.summaryHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.summaryMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.metricLabel {
+  font-size: 12px;
+  color: #d7e0ff;
+}
+
+.metricValue {
+  margin-top: 2px;
+  font: var(--font-amount);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryNote {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ---------- 체크리스트 ---------- */
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.progressBar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: #edf0f6;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--color-brand-600);
+  transition: width var(--motion-base) ease;
+}
+
+.progressText {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-brand-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.checkList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border-top: 1px solid #f0f2f6;
+}
+
+.checkRow:first-child {
+  border-top: 0;
+}
+
+/* Checklist Row: 체크 타깃 44px 이상 */
+.checkLabel {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.checkbox {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  border: 1.75px solid #c3cbda;
+  border-radius: 7px;
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+
+.checkbox:checked {
+  background: var(--color-brand-600);
+  border-color: var(--color-brand-600);
+}
+
+.checkbox:checked::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox:disabled {
+  opacity: 0.5;
+}
+
+.checkTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.checked .checkTitle {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.checkHint {
+  margin-top: 2px;
+  font: var(--font-caption);
+  color: var(--color-muted);
+}
+
+.removeBtn {
+  flex: none;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #a3abbb;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.removeBtn:hover {
+  color: var(--color-danger);
+}
+
+.customTag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--color-neutral-bg);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6b7587;
+  vertical-align: 2px;
+}
+
+.addForm {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid #f0f2f6;
+}
+
+.confirmBox {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: 12px;
+  background: var(--color-danger-bg);
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.confirmActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.skeleton {
+  height: 44px;
+  margin: 6px 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #eef1f6 25%, #f6f8fb 50%, #eef1f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.errorBox {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 600;
+}
