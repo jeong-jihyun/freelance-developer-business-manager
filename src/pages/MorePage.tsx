@@ -16,7 +16,7 @@ const STATUS_TONE = { done: 'success', current: 'info', todo: 'neutral' } as con
 const MENUS = [
   { Icon: MailIcon, title: '메일 자료 정리', sub: '메일 붙여넣기 → 요청·마감일·서류 체크', to: '/more/mail' },
   { Icon: CalculatorIcon, title: '세금 추정 계산', sub: '종합소득세 · 부가세 · 월 실수령', to: '/more/tax' },
-  { Icon: SettingsIcon, title: '설정·데이터', sub: 'UI-08 · 9단계 예정', to: '' },
+  { Icon: SettingsIcon, title: '설정·데이터', sub: '사업 정보 · 알림 · 백업·복원 · 개인정보', to: '/more/settings' },
 ]
 
 export default function MorePage() {
