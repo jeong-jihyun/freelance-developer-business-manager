@@ -23,3 +23,8 @@ export const signOut = async () => {
   auth.currentUser = null
   listeners.forEach((l) => l(null))
 }
+export const reauthenticateWithPopup = async () => ({ user: auth.currentUser })
+export const deleteUser = async () => {
+  auth.currentUser = null
+  listeners.forEach((l) => l(null))
+}

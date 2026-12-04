@@ -13,7 +13,7 @@ import { useDocData, useYearCollection } from '../lib/db'
 import { formatShortDate, toYM } from '../lib/dates'
 import { getDb } from '../lib/firebase'
 import { summarizeYear } from '../lib/ledger'
-import { paths, type Expense, type OtherIncome } from '../lib/schema'
+import { paths, type Expense, type OtherIncome, type UserProfile } from '../lib/schema'
 import {
   BASIC_PERSONAL_DEDUCTION,
   TAX_FORMULA_VERSION,
@@ -95,6 +95,7 @@ export default function TaxPage() {
   const expenses = useYearCollection<Expense>(uid ? paths.expenses(uid) : null, year)
   const incomes = useYearCollection<OtherIncome>(uid ? paths.incomes(uid) : null, year)
   const saved = useDocData<TaxCalcDoc>(uid ? `${paths.meta(uid)}/taxCalc` : null)
+  const profile = useDocData<UserProfile>(uid ? paths.user(uid) : null)
   const sum = useMemo(
     () => summarizeYear(year, billings, expenses.data, incomes.data),
     [year, billings, expenses.data, incomes.data],
@@ -117,7 +118,7 @@ export default function TaxPage() {
   const [half, setHalf] = useState<1 | 2>(() => vatPeriodOf(toYM(today)).half)
 
   // 저장된 값을 처음 한 번 불러와 입력 칸에 채움
-  const loaded = !saved.loading
+  const loaded = !saved.loading && !profile.loading
   const f =
     form ??
     (loaded
@@ -126,7 +127,7 @@ export default function TaxPage() {
           credit: fmt(saved.data?.credit),
           midPrepaid: fmt(saved.data?.midPrepaid),
           vatPrepaid: Object.fromEntries(Object.entries(saved.data?.vatPrepaid ?? {}).map(([k, v]) => [k, fmt(v)])),
-          mode: saved.data?.takeHome?.mode ?? 'freelancer',
+          mode: saved.data?.takeHome?.mode ?? (profile.data?.businessType === 'sole_proprietor' ? 'business' : 'freelancer'),
           amount: fmt(saved.data?.takeHome?.amount),
           fee: fmt(saved.data?.takeHome?.fee),
           insurance: fmt(saved.data?.takeHome?.insurance),

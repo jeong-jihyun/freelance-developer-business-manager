@@ -4,17 +4,20 @@ import ClientDetail from './features/clients/ClientDetail'
 import ClientForm from './features/clients/ClientForm'
 import { ClientsProvider } from './features/clients/ClientsContext'
 import ClientsLayout, { ClientsIndexPane } from './features/clients/ClientsLayout'
+import DailyNotifier from './features/home/DailyNotifier'
 import HomePage from './pages/HomePage'
 import CardImportPage from './pages/CardImportPage'
 import LedgerPage from './pages/LedgerPage'
 import MailPage from './pages/MailPage'
 import MorePage from './pages/MorePage'
+import SettingsPage from './pages/SettingsPage'
 import TaxPage from './pages/TaxPage'
 import SchedulePage from './pages/SchedulePage'
 
 export default function App() {
   return (
     <ClientsProvider>
+    <DailyNotifier />
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
@@ -30,6 +33,7 @@ export default function App() {
         <Route path="more" element={<MorePage />} />
         <Route path="more/mail" element={<MailPage />} />
         <Route path="more/tax" element={<TaxPage />} />
+        <Route path="more/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
