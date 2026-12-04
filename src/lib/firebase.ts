@@ -20,17 +20,22 @@ const config: FirebaseOptions = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-export const REQUIRED_ENV_KEYS = [
-  'VITE_FIREBASE_API_KEY',
-  'VITE_FIREBASE_AUTH_DOMAIN',
-  'VITE_FIREBASE_PROJECT_ID',
-  'VITE_FIREBASE_STORAGE_BUCKET',
-  'VITE_FIREBASE_MESSAGING_SENDER_ID',
-  'VITE_FIREBASE_APP_ID',
-] as const
+/**
+ * 필수 환경변수 → 설정 필드 대응표.
+ * 주의: import.meta.env[k] 처럼 동적으로 접근하면 Vite 가 env 객체 전체(Vercel 시스템 변수 포함)를
+ * 번들에 넣으므로, 이미 읽어 둔 config 값으로만 검사합니다.
+ */
+const REQUIRED: [envKey: string, field: keyof FirebaseOptions][] = [
+  ['VITE_FIREBASE_API_KEY', 'apiKey'],
+  ['VITE_FIREBASE_AUTH_DOMAIN', 'authDomain'],
+  ['VITE_FIREBASE_PROJECT_ID', 'projectId'],
+  ['VITE_FIREBASE_STORAGE_BUCKET', 'storageBucket'],
+  ['VITE_FIREBASE_MESSAGING_SENDER_ID', 'messagingSenderId'],
+  ['VITE_FIREBASE_APP_ID', 'appId'],
+]
 
 /** 누락된 환경변수 이름 목록 */
-export const missingEnvKeys: string[] = REQUIRED_ENV_KEYS.filter((k) => !import.meta.env[k])
+export const missingEnvKeys: string[] = REQUIRED.filter(([, f]) => !config[f]).map(([k]) => k)
 
 export const isFirebaseConfigured = missingEnvKeys.length === 0
 
