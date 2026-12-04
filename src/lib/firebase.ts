@@ -11,9 +11,18 @@ import {
  * Firebase 웹 설정은 Vercel 환경변수(VITE_FIREBASE_*)로 주입합니다.
  * 저장소에는 값을 커밋하지 않습니다. 로컬 개발 시 .env.local 사용 (.env.example 참고).
  */
+/**
+ * 로그인 결과를 앱과 같은 주소에서 받도록 /__/auth 를 Firebase 로 프록시하는 주소 (vercel.json rewrites).
+ * 삼성 인터넷·사파리처럼 다른 주소 간 저장소를 막는 브라우저에서도 로그인이 끊기지 않게 합니다.
+ * (Firebase 'redirect-best-practices' Option 3) — Google OAuth 승인 리디렉션 URI 에 각 주소의 /__/auth/handler 등록 필요
+ */
+export const AUTH_PROXY_HOSTS = ['devbiz-manager.vercel.app', 'devbiz-manager-preview.vercel.app']
+
+const host = typeof window !== 'undefined' ? window.location.hostname : ''
+
 const config: FirebaseOptions = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  authDomain: AUTH_PROXY_HOSTS.includes(host) ? host : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
