@@ -1,0 +1,57 @@
+# PR·main 반영 때마다 자동 검사: 코드 검사 → 타입·빌드 → 단위 테스트 → 화면 테스트(모의 Firebase)
+# 실제 Firebase·Vercel 에는 접속하지 않습니다.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 코드 검사
+        run: npm run lint
+      - name: 타입 검사·배포 빌드
+        run: npm run build
+        env:
+          # 빌드 확인용 더미 값 (실제 키 아님)
+          VITE_FIREBASE_API_KEY: ci
+          VITE_FIREBASE_AUTH_DOMAIN: ci.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: ci
+          VITE_FIREBASE_STORAGE_BUCKET: ci
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ci
+          VITE_FIREBASE_APP_ID: ci
+      - name: 단위 테스트 (세금·청구·파싱·메일)
+        run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 화면 테스트 준비
+        run: |
+          pip install playwright openpyxl
+          python -m playwright install --with-deps chromium
+      - name: 화면 테스트 (모의 Firebase)
+        run: npm run test:e2e
+      - name: 실패 시 화면 캡처 보관
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: /tmp/devbiz-*.png
+          if-no-files-found: ignore

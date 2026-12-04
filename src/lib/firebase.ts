@@ -18,7 +18,7 @@ import {
  */
 export const AUTH_PROXY_HOSTS = ['devbiz-manager.vercel.app', 'devbiz-manager-preview.vercel.app']
 
-const host = typeof window !== 'undefined' ? window.location.hostname : ''
+const host = typeof window !== 'undefined' ? (window.location?.hostname ?? '') : ''
 
 const config: FirebaseOptions = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
