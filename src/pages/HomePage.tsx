@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronRightIcon } from '../components/icons'
-import { CardGrid, PageHeader } from '../components/ui'
+import { CardGrid } from '../components/ui'
 import { useAuth } from '../features/auth/AuthProvider'
 import HomeBillings from '../features/billing/HomeBillings'
 import { useClients } from '../features/clients/ClientsContext'
@@ -49,9 +49,9 @@ export default function HomePage() {
 
   return (
     <>
-      <PageHeader title="홈" description="이번 달 할 일과 다가오는 세무 일정, 매출·경비 요약을 한눈에 봅니다." />
       <div className={styles.greeting}>
-        <p className={styles.hello}>안녕하세요{name ? `, ${name}님` : ''}</p>
+        {/* 홈은 별도 제목 없이 인사말을 화면 제목으로 사용 */}
+        <h1 className={styles.hello}>안녕하세요{name ? `, ${name}님` : ''}</h1>
         <p className={styles.today}>{formatLongToday(today)}</p>
       </div>
 
