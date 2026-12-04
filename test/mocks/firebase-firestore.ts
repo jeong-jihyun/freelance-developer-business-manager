@@ -128,7 +128,18 @@ function run(q: Q | ColRef) {
   const filters = 'filters' in q ? q.filters : []
   const docs = inCol(col.path)
     .map(snapDoc)
-    .filter((d) => filters.every(([f, op, v]) => op === '==' && d.data()?.[f] === v))
+    .filter((d) =>
+      filters.every(([f, op, v]) => {
+        const x = d.data()?.[f] as string | number | undefined
+        if (op === '==') return x === v
+        if (x === undefined) return false
+        if (op === '>=') return x >= (v as typeof x)
+        if (op === '<=') return x <= (v as typeof x)
+        if (op === '>') return x > (v as typeof x)
+        if (op === '<') return x < (v as typeof x)
+        return false
+      }),
+    )
   return { docs, forEach: (cb: (d: ReturnType<typeof snapDoc>) => void) => docs.forEach(cb), size: docs.length }
 }
 export const getDocs = async (q: Q | ColRef) => run(q)

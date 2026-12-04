@@ -10,6 +10,9 @@ import SummaryCard from '../features/home/SummaryCard'
 import styles from '../features/home/home.module.css'
 import { monthTotals, unissuedInvoices } from '../lib/billing'
 import { buildFeed, overduePayments } from '../lib/calendarFeed'
+import { useYearCollection } from '../lib/db'
+import { summarizeYear } from '../lib/ledger'
+import { paths, type Expense, type OtherIncome } from '../lib/schema'
 import { addMonths, formatLongToday, formatYM, toYM, toYMD } from '../lib/dates'
 import { getMonthlyInvoiceEvent } from '../lib/taxCalendar'
 
@@ -22,7 +25,18 @@ export default function HomePage() {
   const [ym, setYm] = useState(thisMonth)
   const name = user?.displayName?.trim()
   const { clients, billings } = useClients()
-  const totals = useMemo(() => monthTotals(billings, ym), [billings, ym])
+  const year = Number(ym.slice(0, 4))
+  const expenses = useYearCollection<Expense>(user ? paths.expenses(user.uid) : null, year)
+  const incomes = useYearCollection<OtherIncome>(user ? paths.incomes(user.uid) : null, year)
+  const yearSum = useMemo(
+    () => summarizeYear(year, billings, expenses.data, incomes.data),
+    [year, billings, expenses.data, incomes.data],
+  )
+  const monthIdx = Number(ym.slice(5)) - 1
+  const monthHasData =
+    monthTotals(billings, ym).count > 0 ||
+    expenses.data.some((e) => e.ym === ym) ||
+    incomes.data.some((i) => i.ym === ym)
 
   // 지난달 공급분 세금계산서 미발행 거래처 → 이번 달 발급 기한까지 알림
   const extraAlerts = useMemo<ExtraAlert[]>(() => {
@@ -81,7 +95,12 @@ export default function HomePage() {
       </div>
 
       <CardGrid>
-        <SummaryCard ym={ym} totals={totals} />
+        <SummaryCard
+          ym={ym}
+          month={yearSum.months[monthIdx]}
+          hasData={monthHasData}
+          bars={yearSum.months.map((m, i) => ({ label: `${i + 1}월`, sales: m.sales, expense: m.expense }))}
+        />
         <HomeBillings ym={ym} />
         {user && <MonthlyChecklist uid={user.uid} ym={ym} />}
       </CardGrid>
