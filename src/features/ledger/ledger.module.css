@@ -1,0 +1,506 @@
+/* ---------- 차트 ---------- */
+.chart {
+  margin: 0;
+}
+
+/* 어두운(브랜드색) 카드 안에서는 흰 패널 위에 그려 막대 색 대비를 유지 */
+.chartDark {
+  padding: 10px 10px 4px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.chartHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 4px;
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend i,
+.tooltip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.tableToggle {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--color-brand-600);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.plotWrap {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+}
+
+.grid {
+  stroke: #eef1f6;
+  stroke-width: 1;
+}
+
+.baseline {
+  stroke: #c9d0dc;
+  stroke-width: 1;
+}
+
+.axis {
+  font-size: 11px;
+  fill: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hl {
+  fill: #f1f4fd;
+}
+
+.emptyPlot {
+  position: absolute;
+  inset: 0 0 22px 44px;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  min-width: 150px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--color-brand-900);
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.tooltip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #f0f2f6;
+  text-align: right;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table thead th {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.rowOn {
+  background: #f1f4fd;
+}
+
+/* ---------- 장부 화면 ---------- */
+.yearBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.yearTitle {
+  margin: 0;
+  font: var(--font-title);
+  color: var(--color-brand-900);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.stats > :first-child {
+  grid-column: 1 / -1;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.statValue {
+  margin-top: 2px;
+  font: var(--font-amount);
+  font-size: 18px;
+  color: var(--color-brand-900);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stats > :first-child .statValue {
+  font-size: 26px;
+}
+
+.negative {
+  color: var(--color-danger);
+}
+
+.halfWrap {
+  container-type: inline-size;
+}
+
+.halfTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.halfTable th,
+.halfTable td {
+  padding: 8px 4px;
+  border-bottom: 1px solid #f0f2f6;
+  text-align: right;
+}
+
+.halfTable th:first-child {
+  text-align: left;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.halfTable thead th {
+  font-size: 12px;
+  color: var(--color-brand-900);
+}
+
+.catRow {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.catBar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e07b39;
+}
+
+.catAmount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--color-neutral-bg);
+  margin-bottom: var(--space-3);
+}
+
+.tab {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.tabOn {
+  background: var(--color-surface);
+  color: var(--color-brand-900);
+  box-shadow: 0 1px 3px rgba(23, 36, 58, 0.1);
+}
+
+.addRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.monthHead {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-4) 0 2px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--color-brand-900);
+}
+
+.monthHead:first-of-type {
+  margin-top: 0;
+}
+
+.monthHead span:last-child {
+  font-weight: 600;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-top: 1px solid #f0f2f6;
+}
+
+.badge {
+  flex: none;
+  width: 38px;
+  padding: 3px 0;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.badgeSales {
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+.badgeExpense {
+  background: #fdf0e7;
+  color: #a5521d;
+}
+
+.entryMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.entryTitle {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entryTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.entrySub {
+  font: var(--font-caption);
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entryAmount {
+  flex: none;
+  text-align: right;
+  font-size: 14.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.plus {
+  color: var(--color-brand-600);
+}
+
+.minus {
+  color: var(--color-text);
+}
+
+.entryActions {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.linkBtn {
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-brand-600);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+/* 폼 */
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-3);
+}
+
+.field {
+  margin-bottom: var(--space-4);
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.select,
+.textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid #d5dbe6;
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  font-size: 16px;
+  outline: none;
+}
+
+.textarea {
+  min-height: 72px;
+  padding: 10px 12px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.checkLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--space-4);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calcNote {
+  margin: -8px 0 var(--space-4);
+  font-size: 12.5px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-2);
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+/* 좁은 칸(펼친 폴더블 2열 등)에서는 항목별로 1기·2기·연간을 아래로 쌓아 표시 */
+@container (max-width: 420px) {
+  .halfTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .halfTable tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f2f6;
+  }
+
+  .halfTable th,
+  .halfTable td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .halfTable th[scope='row'] {
+    grid-column: 1 / -1;
+    color: var(--color-brand-900);
+    font-weight: 700;
+  }
+
+  .halfTable td {
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .halfTable td::before {
+    display: block;
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+
+  .halfTable td:nth-of-type(1)::before {
+    content: '1기';
+  }
+
+  .halfTable td:nth-of-type(2)::before {
+    content: '2기';
+  }
+
+  .halfTable td:nth-of-type(3)::before {
+    content: '연간';
+  }
+}
