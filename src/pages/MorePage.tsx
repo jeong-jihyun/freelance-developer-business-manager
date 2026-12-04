@@ -6,8 +6,11 @@ import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
 import { runStorageCheck, type StorageCheckResult } from '../lib/db'
 import { firebaseProjectId, isFirebaseConfigured, missingEnvKeys } from '../lib/firebase'
-import { CURRENT_STAGE } from '../lib/roadmap'
+import { CURRENT_STAGE, ROADMAP } from '../lib/roadmap'
 import { SCHEMA_VERSION } from '../lib/schema'
+
+const STATUS_LABEL = { done: '완료', current: '진행 중', todo: '예정' } as const
+const STATUS_TONE = { done: 'success', current: 'info', todo: 'neutral' } as const
 
 const MENUS = [
   { Icon: MailIcon, title: '메일 자료 정리', sub: 'UI-06 · 8단계 예정' },
@@ -124,6 +127,19 @@ export default function MorePage() {
         <Button variant="secondary" block loading={checking} onClick={handleCheck} style={{ marginTop: 12 }}>
           {checking ? '확인 중…' : '저장 테스트 실행'}
         </Button>
+      </Card>
+
+      <Card title="개발 진행 현황">
+        <List>
+          {ROADMAP.map((s) => (
+            <ListItem
+              key={s.no}
+              title={`${s.no}단계 · ${s.title}`}
+              sub={s.scope}
+              aside={<StatusChip tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</StatusChip>}
+            />
+          ))}
+        </List>
       </Card>
       </CardGrid>
     </>
