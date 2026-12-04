@@ -2,7 +2,7 @@
  * 카드사 내역 파일 → 2차원 문자열 표
  * - .xlsx: ExcelJS (필요할 때만 불러옴)
  * - .csv/.txt: UTF-8, 깨지면 EUC-KR(CP949) 로 다시 해석
- * - .xls: 카드사 파일에 흔한 'HTML 표' 형식은 직접 해석, 진짜 옛 엑셀(BIFF)은 변환 안내
+ * - .xls: 카드사 파일에 흔한 'HTML 표' 형식, 진짜 옛 엑셀(BIFF8)은 자체 읽기(xlsBiff.ts) — 외부 라이브러리 없음
  */
 export type Cell = string | number | Date | null
 export type Table = Cell[][]
@@ -107,9 +107,16 @@ export async function readTableFile(file: File): Promise<Table> {
 
   if (startsWith(head, ZIP_MAGIC)) return parseXlsx(buf)
   if (startsWith(head, OLE_MAGIC)) {
-    throw new ImportFileError(
-      '옛 엑셀 형식(.xls)입니다. 엑셀에서 열어 [다른 이름으로 저장] → "Excel 통합 문서(.xlsx)"로 저장한 뒤 다시 올려 주세요.',
-    )
+    const { readXlsBiff, XlsReadError } = await import('./xlsBiff')
+    try {
+      return readXlsBiff(buf)
+    } catch (e) {
+      if (e instanceof XlsReadError)
+        throw new ImportFileError(
+          `옛 엑셀(.xls) 파일을 읽지 못했습니다(${e.message}). 엑셀에서 [다른 이름으로 저장] → ".xlsx"로 저장해 다시 올려 주세요.`,
+        )
+      throw e
+    }
   }
   const text = decodeText(buf)
   if (/<table[\s>]/i.test(text.slice(0, 200_000))) return parseHtmlTable(text)

@@ -188,7 +188,15 @@ export async function exportImportReview(rows: ImportRow[], fileName: string) {
       amount: r.amount,
       cat: r.category ? EXPENSE_CATEGORY_LABEL[r.category] : '',
       src: SRC[r.source],
-      state: r.problem ?? (r.canceled ? '취소·환불' : r.duplicate ? '이미 장부에 있음' : ''),
+      state:
+        r.problem ??
+        (r.canceled
+          ? '취소·환불'
+          : r.duplicate
+            ? '이미 장부에 있음'
+            : r.foreign && !r.amount
+              ? `해외 결제 $${r.foreign} — 원화 입력 필요`
+              : (r.excludeReason ?? (r.vatIncluded ? '' : '부가세 없음'))),
     })
   }
   ws.autoFilter = { from: 'A1', to: 'H1' }

@@ -227,7 +227,7 @@ export default function LedgerPage() {
             </Button>
           </div>
           <Button variant="secondary" block style={{ marginBottom: 12 }} onClick={() => navigate('/ledger/import')}>
-            카드 내역 가져오기 (엑셀 업로드)
+            카드·통장 내역 가져오기 (엑셀 업로드)
           </Button>
 
           <div className={styles.tabs} role="tablist" aria-label="기록 종류">
