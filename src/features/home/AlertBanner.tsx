@@ -53,7 +53,7 @@ export default function AlertBanner({ today, extra = [] }: { today: Date; extra?
                     {shifted && ' · 휴일로 연장'} · {e.detail}
                   </div>
                 </div>
-                <StatusChip tone={d === 0 ? 'danger' : d <= URGENT_DAYS ? 'warning' : 'neutral'}>
+                <StatusChip tone={d <= 0 ? 'danger' : d <= URGENT_DAYS ? 'warning' : 'neutral'}>
                   {formatDday(d)}
                 </StatusChip>
               </li>

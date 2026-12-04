@@ -8,6 +8,7 @@ npx vite preview --outDir dist-mock --port 4173 &
 pip install playwright && playwright install chromium
 BASE_URL=http://localhost:4173 python3 test/e2e/stage4.py   # 거래처
 BASE_URL=http://localhost:4173 python3 test/e2e/stage5.py   # 월별 청구
+BASE_URL=http://localhost:4173 python3 test/e2e/stage6.py   # 일정
 ```
 
 각 스크립트는 통과한 단계마다 `✓`를 출력합니다. 10단계에서 자동 테스트 체계로 정리할 예정입니다.
