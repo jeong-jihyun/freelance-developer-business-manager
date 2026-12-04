@@ -115,7 +115,7 @@ with sync_playwright() as p:
     pg.get_by_label('업체명 *').fill('탈퇴테스트'); pg.get_by_role('button', name='거래처 추가').click(); pg.wait_for_timeout(300)
     count = lambda: pg.evaluate("[...window.__mockStore.keys()].filter(k => k.startsWith('users/demo-user')).length")
     assert count() > 0
-    nav('더보기'); pg.get_by_role('link', name='계정 탈퇴·데이터 삭제').click(); pg.wait_for_timeout(600)
+    settings()
     pg.get_by_role('button', name='계정 탈퇴').click()
     dlg = pg.get_by_role('alertdialog', name='계정 탈퇴 확인')
     expect(dlg.get_by_role('button', name='탈퇴하기')).to_be_disabled()
