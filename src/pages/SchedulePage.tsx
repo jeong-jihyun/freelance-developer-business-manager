@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Card, CardGrid } from '../components/ui'
+import { Card, CardGrid, PageHeader } from '../components/ui'
 import { Button } from '../components/ui/form'
 import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
@@ -81,6 +81,8 @@ export default function SchedulePage() {
   }
 
   return (
+    <>
+    <PageHeader title="일정" description="세무 기한·세금계산서 발행일·입금 예정일·메일 마감·내 일정을 달력으로 봅니다." />
     <CardGrid>
       <Card>
         <MonthCalendar ym={ym} today={today} selected={selected} byDate={byDate} onSelect={select} onMonth={moveMonth} />
@@ -160,5 +162,6 @@ export default function SchedulePage() {
 
       {uid && <StartChecklist uid={uid} />}
     </CardGrid>
+    </>
   )
 }

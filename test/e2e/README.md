@@ -13,6 +13,7 @@ BASE_URL=http://localhost:4173 python3 test/e2e/stage7.py   # 장부
 BASE_URL=http://localhost:4173 python3 test/e2e/stage7_import.py   # 카드 내역 가져오기·엑셀 (pip install openpyxl)
 BASE_URL=http://localhost:4173 python3 test/e2e/stage8.py   # 메일 정리·세금 계산
 BASE_URL=http://localhost:4173 python3 test/e2e/stage9.py   # 설정·백업·복원·알림·탈퇴 (알림 권한 때문에 channel=chromium 사용)
+BASE_URL=http://localhost:4173 python3 test/e2e/stage9_mobile.py   # 폰 탈퇴 흐름 (같은 탭 본인 확인)
 ```
 
 각 스크립트는 통과한 단계마다 `✓`를 출력합니다. 10단계에서 자동 테스트 체계로 정리할 예정입니다.

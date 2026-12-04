@@ -200,7 +200,6 @@ export default function TaxPage() {
         더보기
       </Link>
       <PageHeader
-        eyebrow="UI-07 · 세금 계산"
         title="세금 추정 계산"
         description="장부 값으로 세금을 미리 가늠해 봅니다. 모든 결과는 참고용 추정치이며 실제 신고 금액과 다를 수 있습니다."
       />

@@ -156,7 +156,8 @@ export default function MonthlyBars({ data, highlight, height = 180, title, onDa
           {active !== null && (
             <div
               className={styles.tooltip}
-              style={{ left: `${((pad.l + slot * active + slot / 2) / W) * 100}%` }}
+              // 양 끝 막대에서도 말풍선이 그래프 밖으로 나가 화면이 넓어지지 않도록 안쪽으로 고정
+              style={{ left: `clamp(80px, ${((pad.l + slot * active + slot / 2) / W) * 100}%, calc(100% - 80px))` }}
               role="status"
             >
               <strong>{data[active].label}</strong>
