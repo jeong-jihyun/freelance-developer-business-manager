@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronRightIcon } from '../components/icons'
-import { Card, CardGrid } from '../components/ui'
+import { Card, CardGrid, PageHeader } from '../components/ui'
 import { Button } from '../components/ui/form'
 import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
@@ -135,6 +135,7 @@ export default function LedgerPage() {
 
   return (
     <>
+      <PageHeader title="장부" description="매출·경비를 기록하고 1기·2기 부가세와 연간 합계를 확인합니다." />
       <div className={styles.yearBar}>
         <h2 className={styles.yearTitle} aria-live="polite">
           {year}년 장부

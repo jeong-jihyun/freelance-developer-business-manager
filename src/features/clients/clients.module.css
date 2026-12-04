@@ -13,8 +13,8 @@
 
   .listPane {
     position: sticky;
-    top: calc(64px + var(--space-4));
-    max-height: calc(100dvh - 64px - var(--space-8));
+    top: var(--space-4);
+    max-height: calc(100dvh - var(--space-8));
     overflow-y: auto;
   }
 }

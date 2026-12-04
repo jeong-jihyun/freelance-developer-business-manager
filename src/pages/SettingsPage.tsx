@@ -287,7 +287,6 @@ export default function SettingsPage() {
         더보기
       </Link>
       <PageHeader
-        eyebrow="UI-08 · 설정·데이터"
         title="설정·데이터"
         description="사업 정보, 알림, 백업·복원, 개인정보와 데이터 삭제를 관리합니다."
       />

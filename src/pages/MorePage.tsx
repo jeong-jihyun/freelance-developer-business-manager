@@ -37,7 +37,7 @@ export default function MorePage() {
 
   return (
     <>
-      <PageHeader eyebrow="UI-06~08 · 더보기" title="더보기" description="메일 정리, 세금 계산, 설정 메뉴가 모이는 곳입니다." />
+      <PageHeader title="더보기" description="메일 정리, 세금 계산, 설정·데이터 메뉴가 모이는 곳입니다." />
 
       <CardGrid>
       <Card title="내 계정">

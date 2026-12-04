@@ -31,7 +31,7 @@ export function PageHeader({
   return (
     <div className={styles.pageHead}>
       {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-      <h2 className={styles.pageTitle}>{title}</h2>
+      <h1 className={styles.pageTitle}>{title}</h1>
       {description && <p className={styles.pageDesc}>{description}</p>}
     </div>
   )
