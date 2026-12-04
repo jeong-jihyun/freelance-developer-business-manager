@@ -61,7 +61,7 @@
   --motion-base: 200ms;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   :root {
     --rail-width: 96px;
   }

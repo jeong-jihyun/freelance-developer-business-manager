@@ -156,8 +156,8 @@
   font-weight: 700;
 }
 
-/* ---------- 768~1023px: 펼친 폴더블·태블릿 = 좌측 세로 메뉴 ---------- */
-@media (min-width: 768px) {
+/* ---------- 600~1023px: 펼친 폴더블·태블릿 = 좌측 세로 메뉴 ---------- */
+@media (min-width: 600px) {
   .frame {
     width: 100%;
     padding-bottom: 0;
