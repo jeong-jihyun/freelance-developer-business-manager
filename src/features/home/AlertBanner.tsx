@@ -10,8 +10,19 @@ export const ALERT_WINDOW_DAYS = 30
 const URGENT_DAYS = 7
 
 /** 앱 내 알림 배너 (FR-010: 권한 없이도 앱 안에서 임박 일정 표시) */
-export default function AlertBanner({ today }: { today: Date }) {
-  const events = useMemo(() => getUpcomingTaxEvents(today, ALERT_WINDOW_DAYS), [today])
+/** 세무 일정 외에 화면에서 계산해 넣는 알림 (예: 세금계산서 미발행 거래처) */
+export type ExtraAlert = { id: string; title: string; sub: string; date: string }
+
+export default function AlertBanner({ today, extra = [] }: { today: Date; extra?: ExtraAlert[] }) {
+  const tax = useMemo(() => getUpcomingTaxEvents(today, ALERT_WINDOW_DAYS), [today])
+  const events = useMemo(
+    () =>
+      [
+        ...extra.map((x) => ({ id: x.id, title: x.title, detail: x.sub, date: x.date, baseDate: x.date })),
+        ...tax,
+      ].sort((a, b) => a.date.localeCompare(b.date)),
+    [extra, tax],
+  )
   const urgent = events.some((e) => daysUntil(e.date, today) <= URGENT_DAYS)
 
   return (

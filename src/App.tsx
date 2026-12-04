@@ -3,6 +3,7 @@ import AppShell from './components/layout/AppShell'
 import { CalendarIcon, LedgerIcon } from './components/icons'
 import ClientDetail from './features/clients/ClientDetail'
 import ClientForm from './features/clients/ClientForm'
+import { ClientsProvider } from './features/clients/ClientsContext'
 import ClientsLayout, { ClientsIndexPane } from './features/clients/ClientsLayout'
 import HomePage from './pages/HomePage'
 import MorePage from './pages/MorePage'
@@ -10,6 +11,7 @@ import PlaceholderPage from './pages/PlaceholderPage'
 
 export default function App() {
   return (
+    <ClientsProvider>
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
@@ -49,5 +51,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </ClientsProvider>
   )
 }

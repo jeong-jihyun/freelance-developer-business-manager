@@ -1,18 +1,37 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { useCollectionData } from '../../lib/db'
-import { paths, type Client } from '../../lib/schema'
+import { paths, type Billing, type Client } from '../../lib/schema'
 import { useAuth } from '../auth/AuthProvider'
 
-type ClientsState = { clients: Client[]; loading: boolean; error: string | null; uid: string }
+type ClientsState = {
+  uid: string
+  clients: Client[]
+  billings: Billing[]
+  loading: boolean
+  error: string | null
+}
 
 const ClientsContext = createContext<ClientsState | null>(null)
 
-/** 거래처 목록을 한 번만 구독해 목록·상세·폼이 함께 사용 */
+/** 거래처·월별 청구를 앱 전체에서 한 번만 구독 (홈·거래처 화면이 함께 사용) */
 export function ClientsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const uid = user?.uid ?? ''
-  const { data, loading, error } = useCollectionData<Client>(uid ? paths.clients(uid) : null)
-  return <ClientsContext.Provider value={{ clients: data, loading, error, uid }}>{children}</ClientsContext.Provider>
+  const clients = useCollectionData<Client>(uid ? paths.clients(uid) : null)
+  const billings = useCollectionData<Billing>(uid ? paths.billings(uid) : null)
+  return (
+    <ClientsContext.Provider
+      value={{
+        uid,
+        clients: clients.data,
+        billings: billings.data,
+        loading: clients.loading || billings.loading,
+        error: clients.error ?? billings.error,
+      }}
+    >
+      {children}
+    </ClientsContext.Provider>
+  )
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

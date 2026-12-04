@@ -14,6 +14,7 @@ function subtitle(c: Client) {
   const parts: string[] = []
   if (c.contractType) parts.push(CONTRACT_TYPE_LABEL[c.contractType])
   if (c.defaultSupplyAmount) parts.push(`월 ${won(c.defaultSupplyAmount)}`)
+  if (c.taxMode === 'withholding') parts.push('3.3%')
   if (!parts.length && c.paymentTerms) parts.push(c.paymentTerms)
   return parts.join(' · ') || '계약 정보 미입력'
 }
