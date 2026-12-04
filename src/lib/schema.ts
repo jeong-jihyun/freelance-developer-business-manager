@@ -61,6 +61,8 @@ export type UserSettings = Stamps & {
   customMonthlyTasks?: { id: string; title: string }[]
   /** 카드 내역 가져오기 학습: 정규화한 가맹점명 → 경비 분류 */
   merchantCategories?: Record<string, ExpenseCategory>
+  /** 홈 알림 배너 표시 범위(일): 7 / 14 / 30, 기본 30 */
+  alertDays?: number
 }
 
 export type ClientStatus = 'review' | 'active' | 'ended'

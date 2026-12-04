@@ -1,6 +1,8 @@
 import {
   GoogleAuthProvider,
+  deleteUser,
   getRedirectResult,
+  reauthenticateWithPopup,
   onAuthStateChanged,
   signInWithPopup,
   signInWithRedirect,
@@ -20,6 +22,8 @@ type AuthState = {
   error: string | null
   signInWithGoogle: () => Promise<void>
   signOut: () => Promise<void>
+  /** 계정 탈퇴: Google 재로그인 확인 → wipe(데이터 삭제) → 로그인 계정 삭제 */
+  deleteAccount: (wipe: () => Promise<void>) => Promise<void>
   clearError: () => void
 }
 
@@ -80,6 +84,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (auth) await fbSignOut(auth)
   }, [])
 
+  const deleteAccount = useCallback(async (wipe: () => Promise<void>) => {
+    const auth = getFirebaseAuth()
+    const u = auth?.currentUser
+    if (!auth || !u) throw new Error('로그인 상태가 아닙니다.')
+    const provider = new GoogleAuthProvider()
+    if (u.email) provider.setCustomParameters({ login_hint: u.email })
+    // 보안상 최근 로그인이 필요하므로 먼저 다시 확인 (취소하면 아무것도 지우지 않음)
+    await reauthenticateWithPopup(u, provider)
+    await wipe()
+    await deleteUser(u)
+  }, [])
+
   const value = useMemo<AuthState>(
     () => ({
       user,
@@ -88,9 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       error,
       signInWithGoogle,
       signOut,
+      deleteAccount,
       clearError: () => setError(null),
     }),
-    [user, initializing, signingIn, error, signInWithGoogle, signOut],
+    [user, initializing, signingIn, error, signInWithGoogle, signOut, deleteAccount],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
