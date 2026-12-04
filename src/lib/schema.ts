@@ -6,6 +6,7 @@
  * users/{uid}                              UserProfile
  * users/{uid}/monthlyTasks/{yyyy-mm}       MonthlyTasks        ← 프로토타입 S.tasks[ym]
  * users/{uid}/meta/startChecklist          StartChecklist      ← 프로토타입 S.start
+ * users/{uid}/meta/settings                UserSettings        (신규: 사용자 추가 월간 항목 등)
  * users/{uid}/clients/{clientId}           Client              ← 프로토타입 S.clients[] (chk)
  * users/{uid}/billings/{clientId}_{yyyy-mm} Billing            ← 프로토타입 S.clients[].m[ym]
  * users/{uid}/expenses/{expenseId}         Expense             ← 프로토타입 S.exp[]
@@ -51,6 +52,12 @@ export type MonthlyTasks = Stamps & {
 /** 사업 시작 체크리스트 (키: START_CHECK 항목 id) */
 export type StartChecklist = Stamps & {
   checks: Record<string, boolean>
+}
+
+/** 사용자 설정 (users/{uid}/meta/settings) */
+export type UserSettings = Stamps & {
+  /** 사용자가 추가한 월간 반복 업무 */
+  customMonthlyTasks?: { id: string; title: string }[]
 }
 
 export type Client = Stamps & {
@@ -111,6 +118,8 @@ export const paths = {
   user: (uid: string) => `users/${uid}`,
   monthlyTasks: (uid: string) => `users/${uid}/monthlyTasks`,
   meta: (uid: string) => `users/${uid}/meta`,
+  settings: (uid: string) => `users/${uid}/meta/settings`,
+  monthlyTask: (uid: string, ym: YearMonth) => `users/${uid}/monthlyTasks/${ym}`,
   clients: (uid: string) => `users/${uid}/clients`,
   billings: (uid: string) => `users/${uid}/billings`,
   expenses: (uid: string) => `users/${uid}/expenses`,

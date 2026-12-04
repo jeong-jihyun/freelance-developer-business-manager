@@ -108,7 +108,7 @@ export function useDocData<T>(path: string | null) {
   return {
     data: current ? state.data : null,
     error: current ? state.error : null,
-    loading: !!path && !current,
+    loading: !!path && !!getDb() && !current,
   }
 }
 
@@ -137,6 +137,6 @@ export function useCollectionData<T extends { id: string }>(path: string | null)
   return {
     data: current ? state.data : ([] as T[]),
     error: current ? state.error : null,
-    loading: !!path && !current,
+    loading: !!path && !!getDb() && !current,
   }
 }
