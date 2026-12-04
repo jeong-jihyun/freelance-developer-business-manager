@@ -5,7 +5,15 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|icons/|favicon\\.svg|sw\\.js|manifest\\.webmanifest).*)",
+      "source": "/__/auth/:path*",
+      "destination": "https://devbiz-manager.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://devbiz-manager.firebaseapp.com/__/firebase/:path*"
+    },
+    {
+      "source": "/((?!assets/|icons/|__/|favicon\\.svg|sw\\.js|manifest\\.webmanifest).*)",
       "destination": "/index.html"
     }
   ],
@@ -23,7 +31,7 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "DENY"
+          "value": "SAMEORIGIN"
         }
       ]
     },

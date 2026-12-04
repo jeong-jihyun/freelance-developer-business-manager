@@ -35,6 +35,15 @@ const POPUP_FALLBACK_CODES = new Set([
   'auth/operation-not-supported-in-this-environment',
 ])
 
+/** 터치 위주 기기(폰·태블릿) 또는 설치한 앱 창이면 redirect 방식 */
+function preferRedirect() {
+  if (typeof window === 'undefined') return false
+  const mobileUa = /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(navigator.userAgent)
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false
+  const standalone = window.matchMedia?.('(display-mode: standalone)').matches ?? false
+  return mobileUa || coarse || standalone
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [initializing, setInitializing] = useState(isFirebaseConfigured)
@@ -66,6 +75,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const provider = new GoogleAuthProvider()
     provider.setCustomParameters({ prompt: 'select_account' })
     try {
+      // 폰에서는 팝업이 새 탭으로 열려 결과 전달이 끊기므로 같은 탭에서 이동하는 방식 사용
+      if (preferRedirect()) {
+        await signInWithRedirect(auth, provider)
+        return
+      }
       await signInWithPopup(auth, provider)
     } catch (e) {
       const code = (e as { code?: string }).code ?? ''
