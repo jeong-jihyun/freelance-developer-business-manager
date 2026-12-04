@@ -4,7 +4,7 @@ import { FEED_LABEL, type FeedItem, type FeedKind } from '../../lib/calendarFeed
 import homeStyles from '../home/home.module.css'
 import styles from './schedule.module.css'
 
-const KIND_ORDER: FeedKind[] = ['tax', 'invoice', 'payDue', 'paid', 'contractEnd', 'custom']
+const KIND_ORDER: FeedKind[] = ['tax', 'invoice', 'payDue', 'paid', 'contractEnd', 'mail', 'custom']
 
 type Props = {
   ym: YM
@@ -102,7 +102,7 @@ export default function MonthCalendar({ ym, today, selected, byDate, onSelect, o
         ))}
         <span>
           <i className={`${styles.dot} ${styles['k-overdue']}`} aria-hidden="true" />
-          입금 지연
+          입금 지연·마감 지남
         </span>
       </div>
     </div>

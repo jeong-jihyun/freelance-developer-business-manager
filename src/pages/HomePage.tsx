@@ -9,10 +9,11 @@ import MonthlyChecklist from '../features/home/MonthlyChecklist'
 import SummaryCard from '../features/home/SummaryCard'
 import styles from '../features/home/home.module.css'
 import { monthTotals, unissuedInvoices } from '../lib/billing'
-import { buildFeed, overduePayments } from '../lib/calendarFeed'
-import { useYearCollection } from '../lib/db'
+import { buildFeed, overdueMails, overduePayments } from '../lib/calendarFeed'
+import { useCollectionData, useYearCollection } from '../lib/db'
 import { summarizeYear } from '../lib/ledger'
-import { paths, type Expense, type OtherIncome } from '../lib/schema'
+import { paths, type Expense, type MailTask, type OtherIncome } from '../lib/schema'
+import { vatFromPeriod, vatPeriodOf } from '../lib/taxEstimate'
 import { addMonths, formatLongToday, formatYM, toYM, toYMD } from '../lib/dates'
 import { getMonthlyInvoiceEvent } from '../lib/taxCalendar'
 
@@ -32,7 +33,15 @@ export default function HomePage() {
     () => summarizeYear(year, billings, expenses.data, incomes.data),
     [year, billings, expenses.data, incomes.data],
   )
+  const mailTasks = useCollectionData<MailTask>(user ? paths.mailTasks(user.uid) : null)
   const monthIdx = Number(ym.slice(5)) - 1
+  const vatPeriod = vatPeriodOf(ym)
+  const vatSum = vatPeriod.half === 1 ? yearSum.h1 : yearSum.h2
+  const vat = {
+    label: `${vatPeriod.half}기`,
+    balance: vatFromPeriod(vatSum).balance,
+    hasData: vatSum.vatOut > 0 || vatSum.vatIn > 0,
+  }
   const monthHasData =
     monthTotals(billings, ym).count > 0 ||
     expenses.data.some((e) => e.ym === ym) ||
@@ -50,11 +59,25 @@ export default function HomePage() {
     }))
     // 입금 예정일이 지났는데 입금 확인이 안 된 건 (6단계)
     const todayYmd = toYMD(today)
-    const overdue = overduePayments(buildFeed({ years: [], clients, billings, events: [], today: todayYmd })).map(
-      (f) => ({ id: f.id, title: f.title.replace('입금 예정', '입금 지연'), sub: f.sub ?? '', date: f.date }),
-    )
-    return [...overdue, ...unissued]
-  }, [billings, clients, thisMonth, today])
+    const feed = buildFeed({ years: [], clients, billings, events: [], mailTasks: mailTasks.data, today: todayYmd })
+    const overdue = overduePayments(feed).map((f) => ({
+      id: f.id,
+      title: f.title.replace('입금 예정', '입금 지연'),
+      sub: f.sub ?? '',
+      date: f.date,
+    }))
+    // 메일 요청 마감: 지난 것 + 30일 이내 (8단계)
+    const limit = toYMD(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30))
+    const mails = feed
+      .filter((f) => f.kind === 'mail' && f.date <= limit)
+      .map((f) => ({
+        id: f.id,
+        title: overdueMails([f]).length ? f.title.replace('마감 ·', '마감 지남 ·') : f.title,
+        sub: f.sub ?? '',
+        date: f.date,
+      }))
+    return [...overdue, ...mails, ...unissued]
+  }, [billings, clients, mailTasks.data, thisMonth, today])
 
   return (
     <>
@@ -100,6 +123,7 @@ export default function HomePage() {
           month={yearSum.months[monthIdx]}
           hasData={monthHasData}
           bars={yearSum.months.map((m, i) => ({ label: `${i + 1}월`, sales: m.sales, expense: m.expense }))}
+          vat={vat}
         />
         <HomeBillings ym={ym} />
         {user && <MonthlyChecklist uid={user.uid} ym={ym} />}
