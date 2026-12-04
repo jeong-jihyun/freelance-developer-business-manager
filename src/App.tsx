@@ -5,6 +5,7 @@ import ClientForm from './features/clients/ClientForm'
 import { ClientsProvider } from './features/clients/ClientsContext'
 import ClientsLayout, { ClientsIndexPane } from './features/clients/ClientsLayout'
 import HomePage from './pages/HomePage'
+import CardImportPage from './pages/CardImportPage'
 import LedgerPage from './pages/LedgerPage'
 import MorePage from './pages/MorePage'
 import SchedulePage from './pages/SchedulePage'
@@ -23,6 +24,7 @@ export default function App() {
           <Route path=":clientId/edit" element={<ClientForm key="edit" />} />
         </Route>
         <Route path="ledger" element={<LedgerPage />} />
+        <Route path="ledger/import" element={<CardImportPage />} />
         <Route path="more" element={<MorePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

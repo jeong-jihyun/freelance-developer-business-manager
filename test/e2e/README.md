@@ -10,6 +10,9 @@ BASE_URL=http://localhost:4173 python3 test/e2e/stage4.py   # 거래처
 BASE_URL=http://localhost:4173 python3 test/e2e/stage5.py   # 월별 청구
 BASE_URL=http://localhost:4173 python3 test/e2e/stage6.py   # 일정
 BASE_URL=http://localhost:4173 python3 test/e2e/stage7.py   # 장부
+BASE_URL=http://localhost:4173 python3 test/e2e/stage7_import.py   # 카드 내역 가져오기·엑셀 (pip install openpyxl)
 ```
 
 각 스크립트는 통과한 단계마다 `✓`를 출력합니다. 10단계에서 자동 테스트 체계로 정리할 예정입니다.
+
+`test/fixtures` 에는 카드사 내보내기 형식을 흉내 낸 테스트 파일(xlsx, EUC-KR csv, 웹 표 xls, 옛 xls 헤더)이 있습니다. 실제 카드 정보는 없습니다.

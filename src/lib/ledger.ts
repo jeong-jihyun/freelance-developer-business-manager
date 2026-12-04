@@ -294,3 +294,13 @@ export function downloadText(filename: string, text: string, type = 'text/csv;ch
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+/** 기간 내 경비 한 번 조회 (가져오기 중복 판정용) */
+export async function fetchExpensesBetween(uid: string, from: string, to: string): Promise<Expense[]> {
+  const db = requireDb()
+  const { getDocs, query, where } = await import('firebase/firestore')
+  const snap = await getDocs(
+    query(collection(db, paths.expenses(uid)), where('date', '>=', from), where('date', '<=', to)),
+  )
+  return snap.docs.map((d) => ({ ...(d.data() as Omit<Expense, 'id'>), id: d.id }))
+}

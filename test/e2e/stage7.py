@@ -48,7 +48,7 @@ with sync_playwright() as p:
     col = 2 if today.month <= 6 else 3
     expect(half.locator(f'tbody tr:has-text("낸 부가세") td:nth-child({col})')).to_have_text('20,000원'); step('반기 집계(낸 부가세)')
     with pg.expect_download() as dl:
-        pg.get_by_role('button', name=re.compile('장부 CSV 내려받기')).click()
+        pg.get_by_role('button', name='CSV 내려받기', exact=True).click()
     path = dl.value.path(); raw = open(path, 'rb').read(); txt = raw.decode('utf-8-sig')
     assert raw.startswith(b'\xef\xbb\xbf'), 'BOM'
     assert '매출(청구)' in txt and 'AWS 사용료' in txt and '200000,20000,220000' in txt, txt

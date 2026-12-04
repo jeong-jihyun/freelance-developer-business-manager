@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ChevronRightIcon } from '../components/icons'
 import { Card, CardGrid } from '../components/ui'
 import { Button } from '../components/ui/form'
@@ -24,6 +24,7 @@ import {
   type LedgerRow,
   type PeriodSum,
 } from '../lib/ledger'
+import { exportLedgerXlsx } from '../lib/cardImport/xlsxExport'
 import { paths, type Expense, type OtherIncome } from '../lib/schema'
 
 type Tab = 'all' | 'sales' | 'expense'
@@ -70,6 +71,7 @@ export default function LedgerPage() {
   const { user } = useAuth()
   const uid = user?.uid ?? ''
   const toast = useToast()
+  const navigate = useNavigate()
   const { clients, billings } = useClients()
   const [today] = useState(() => new Date())
   const [year, setYear] = useState(() => today.getFullYear())
@@ -94,6 +96,15 @@ export default function LedgerPage() {
   const thisYear = today.getFullYear()
   const defaultDate = year === thisYear ? toYMD(today) : `${year}-01-01`
   const maxCat = summary.byCategory[0]?.amount ?? 0
+
+  async function exportXlsx() {
+    try {
+      await exportLedgerXlsx(year, billings, clients, expenses.data, incomes.data)
+      toast.show(`${year}년 장부를 엑셀로 내려받았습니다.`, 'success')
+    } catch {
+      toast.show('엑셀 파일을 만들지 못했습니다. 다시 시도해 주세요.', 'error')
+    }
+  }
 
   function exportCsv() {
     const csv = ledgerCsv(year, billings, clients, expenses.data, incomes.data)
@@ -215,6 +226,9 @@ export default function LedgerPage() {
               + 기타 매출
             </Button>
           </div>
+          <Button variant="secondary" block style={{ marginBottom: 12 }} onClick={() => navigate('/ledger/import')}>
+            카드 내역 가져오기 (엑셀 업로드)
+          </Button>
 
           <div className={styles.tabs} role="tablist" aria-label="기록 종류">
             {(
@@ -323,10 +337,15 @@ export default function LedgerPage() {
             })
           )}
 
-          <Button variant="secondary" block style={{ marginTop: 16 }} onClick={exportCsv}>
-            {year}년 장부 CSV 내려받기
-          </Button>
-          <p className={styles.note}>거래처 청구는 '거래처' 화면에서 수정합니다. CSV는 엑셀에서 바로 열 수 있습니다.</p>
+          <div className={styles.addRow} style={{ marginTop: 16, marginBottom: 0 }}>
+            <Button variant="secondary" onClick={() => void exportXlsx()}>
+              엑셀(.xlsx) 내려받기
+            </Button>
+            <Button variant="secondary" onClick={exportCsv}>
+              CSV 내려받기
+            </Button>
+          </div>
+          <p className={styles.note}>거래처 청구는 '거래처' 화면에서 수정합니다. 엑셀 파일에는 매출·경비·월별 집계 시트가 들어 있습니다.</p>
         </Card>
         )}
       </CardGrid>

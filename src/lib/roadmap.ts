@@ -17,7 +17,7 @@ export const ROADMAP: Stage[] = [
   { no: 4, title: '거래처', scope: '거래처 목록·상세, 계약 체크', status: 'done' },
   { no: 5, title: '월별 청구', scope: '공급가액·VAT·3.3%, 발행·입금 상태, 홈 매출 연결', status: 'done' },
   { no: 6, title: '일정', scope: '달력, 세무·입금 일정, 내 일정, 사업 시작 체크', status: 'done' },
-  { no: 7, title: '장부', scope: '매출·경비 원장, 1·2기 집계, 월별 그래프, CSV', status: 'current' },
+  { no: 7, title: '장부', scope: '매출·경비 원장, 1·2기 집계, 월별 그래프, 카드 내역 가져오기, 엑셀·CSV', status: 'current' },
   { no: 8, title: '메일·세금', scope: '메일 요청 정리, 세금 추정 계산', status: 'todo' },
   { no: 9, title: '설정·데이터', scope: '프로필, 백업·복원, 개인정보 안내, 알림', status: 'todo' },
   { no: 10, title: '품질·출시', scope: '접근성·QA, 테스트, 문서 정리, 최종 배포', status: 'todo' },

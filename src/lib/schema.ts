@@ -59,6 +59,8 @@ export type StartChecklist = Stamps & {
 export type UserSettings = Stamps & {
   /** 사용자가 추가한 월간 반복 업무 */
   customMonthlyTasks?: { id: string; title: string }[]
+  /** 카드 내역 가져오기 학습: 정규화한 가맹점명 → 경비 분류 */
+  merchantCategories?: Record<string, ExpenseCategory>
 }
 
 export type ClientStatus = 'review' | 'active' | 'ended'
@@ -135,6 +137,8 @@ export type Expense = Stamps & {
   /** 합계에 부가세 포함 → 매입 부가세 참고 계산(10/110) */
   vatIncluded?: boolean
   memo?: string
+  /** 가져오기로 만든 기록 ('card') */
+  importedFrom?: 'card'
 }
 
 /** 거래처 청구 외 기타 매출 (users/{uid}/incomes) */
