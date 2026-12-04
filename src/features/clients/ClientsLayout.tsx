@@ -3,7 +3,6 @@ import { ClientsIcon } from '../../components/icons'
 import { Card, EmptyState } from '../../components/ui'
 import { WIDE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
 import ClientList from './ClientList'
-import { ClientsProvider } from './ClientsContext'
 import styles from './clients.module.css'
 
 /**
@@ -16,7 +15,7 @@ export default function ClientsLayout() {
   const atIndex = !!useMatch('/clients')
 
   return (
-    <ClientsProvider>
+    <>
       {wide ? (
         <div className={styles.layout}>
           <aside className={styles.listPane} aria-label="거래처 목록">
@@ -31,7 +30,7 @@ export default function ClientsLayout() {
       ) : (
         <Outlet />
       )}
-    </ClientsProvider>
+    </>
   )
 }
 

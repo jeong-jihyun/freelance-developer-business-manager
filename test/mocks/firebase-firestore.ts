@@ -38,6 +38,8 @@ const now = (): Timestamp => {
   return { toDate: () => d, toMillis: () => d.getTime(), seconds: Math.floor(d.getTime() / 1000), nanoseconds: 0 }
 }
 export const serverTimestamp = () => ({ [TS]: true })
+const DEL = '__delete'
+export const deleteField = () => ({ [DEL]: true })
 export const arrayUnion = (...v: unknown[]) => ({ [AU]: v })
 export const arrayRemove = (...v: unknown[]) => ({ [AR]: v })
 
@@ -58,7 +60,8 @@ function resolve(v: unknown, prev: unknown): unknown {
 function deepMerge(target: Data, src: Data): Data {
   const out: Data = { ...target }
   for (const [k, v] of Object.entries(src)) {
-    if (isObj(v) && !v[TS] && !v[AU] && !v[AR]) out[k] = deepMerge(isObj(out[k]) ? (out[k] as Data) : {}, v)
+    if (isObj(v) && v[DEL]) delete out[k]
+    else if (isObj(v) && !v[TS] && !v[AU] && !v[AR]) out[k] = deepMerge(isObj(out[k]) ? (out[k] as Data) : {}, v)
     else out[k] = resolve(v, out[k])
   }
   return out

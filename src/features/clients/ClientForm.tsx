@@ -18,7 +18,8 @@ import {
   type ClientInput,
 } from '../../lib/clients'
 import { describeFirebaseError } from '../../lib/db'
-import type { Client, ClientStatus, ContractType } from '../../lib/schema'
+import type { Client, ClientStatus, ContractType, TaxMode } from '../../lib/schema'
+import { TAX_MODE_LABEL } from '../../lib/billing'
 import BackToList from './BackToList'
 import { useClients } from './ClientsContext'
 import styles from './clients.module.css'
@@ -27,6 +28,7 @@ type FormState = {
   name: string
   status: ClientStatus
   contractType: ContractType | ''
+  taxMode: TaxMode
   startDate: string
   endDate: string
   amount: string
@@ -42,6 +44,7 @@ function fromClient(c?: Client): FormState {
     name: c?.name ?? '',
     status: c?.status ?? 'active',
     contractType: c?.contractType ?? '',
+    taxMode: c?.taxMode ?? 'invoice',
     startDate: c?.startDate ?? '',
     endDate: c?.endDate ?? '',
     amount: c?.defaultSupplyAmount != null ? c.defaultSupplyAmount.toLocaleString('ko-KR') : '',
@@ -71,6 +74,7 @@ function toInput(f: FormState): ClientInput {
     name: f.name.trim(),
     status: f.status,
     contractType: f.contractType || undefined,
+    taxMode: f.taxMode,
     startDate: f.startDate || undefined,
     endDate: f.endDate || undefined,
     defaultSupplyAmount: amountDigits ? Number(amountDigits) : undefined,
@@ -211,12 +215,36 @@ export default function ClientForm() {
             />
           </div>
 
+          <div className={styles.field}>
+            <span className={styles.fieldLabel} id="cf-taxmode">
+              과세 방식
+            </span>
+            <div className={`${styles.segment} ${styles.segment2}`} role="radiogroup" aria-labelledby="cf-taxmode">
+              {(Object.keys(TAX_MODE_LABEL) as TaxMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={form.taxMode === m}
+                  className={`${styles.segBtn} ${form.taxMode === m ? styles.segOn : ''}`}
+                  onClick={() => set('taxMode', m)}
+                >
+                  {TAX_MODE_LABEL[m]}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <TextField
-            label="기본 월 공급가액 (원, VAT 별도)"
+            label={form.taxMode === 'withholding' ? '기본 월 지급액 (원, 세전)' : '기본 월 공급가액 (원, VAT 별도)'}
             inputMode="numeric"
             placeholder="예: 5,500,000"
             value={form.amount}
-            hint="월별 청구의 기본값으로 쓰입니다. 부가세 10%는 별도로 계산됩니다."
+            hint={
+              form.taxMode === 'withholding'
+                ? '월별 청구의 기본값입니다. 3.3%(소득세 3% + 지방소득세 0.3%)를 뺀 실수령액이 함께 계산됩니다.'
+                : '월별 청구의 기본값입니다. 부가세 10%는 별도로 계산됩니다.'
+            }
             onChange={(e) => set('amount', formatAmountInput(e.target.value))}
           />
 
