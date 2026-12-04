@@ -1,0 +1,117 @@
+/**
+ * 일정 모아보기 (FR-002): 세무 일정 + 거래처·청구 기반 일정 + 내 일정을 하나의 목록으로
+ */
+import { calcBilling } from './billing'
+import { won } from './clients'
+import type { YMD } from './dates'
+import { paymentDueDate } from './paymentTerms'
+import type { Billing, CalendarEvent, Client } from './schema'
+import { getAnnualTaxEvents, getMonthlyInvoiceEvent } from './taxCalendar'
+
+export type FeedKind = 'tax' | 'invoice' | 'payDue' | 'paid' | 'contractEnd' | 'custom'
+
+export type FeedItem = {
+  id: string
+  date: YMD
+  kind: FeedKind
+  title: string
+  sub?: string
+  /** 상세로 이동할 경로 */
+  link?: string
+  /** 내 일정 원본 (수정·삭제용) */
+  event?: CalendarEvent
+  /** 입금 예정이 지났는데 미입금 */
+  overdue?: boolean
+}
+
+export const FEED_LABEL: Record<FeedKind, string> = {
+  tax: '세무',
+  invoice: '세금계산서',
+  payDue: '입금 예정',
+  paid: '입금 완료',
+  contractEnd: '계약 종료',
+  custom: '내 일정',
+}
+
+const formatYmShort = (ym: string) => `${Number(ym.slice(5))}월분`
+
+type Input = {
+  years: number[]
+  clients: Client[]
+  billings: Billing[]
+  events: CalendarEvent[]
+  today: YMD
+}
+
+export function buildFeed({ years, clients, billings, events, today }: Input): FeedItem[] {
+  const items: FeedItem[] = []
+  const clientById = new Map(clients.map((c) => [c.id, c]))
+
+  for (const y of years) {
+    for (const e of getAnnualTaxEvents(y)) {
+      items.push({
+        id: `tax-${e.id}`,
+        date: e.date,
+        kind: 'tax',
+        title: e.title,
+        sub: e.detail + (e.date !== e.baseDate ? ' · 휴일로 연장' : ''),
+      })
+    }
+    for (let m = 1; m <= 12; m++) {
+      const e = getMonthlyInvoiceEvent(y, m)
+      items.push({ id: `inv-${e.id}`, date: e.date, kind: 'invoice', title: e.title, sub: e.detail })
+    }
+  }
+
+  for (const b of billings) {
+    const c = clientById.get(b.clientId)
+    if (!c || !b.supplyAmount) continue
+    const calc = calcBilling(b.supplyAmount, b.taxMode ?? 'invoice')
+    const amount = calc.mode === 'invoice' ? calc.total : calc.net
+    if (b.paid && b.paidAt) {
+      items.push({
+        id: `paid-${b.clientId}-${b.ym}`,
+        date: b.paidAt,
+        kind: 'paid',
+        title: `입금 완료 · ${c.name}`,
+        sub: `${formatYmShort(b.ym)} ${won(amount)}`,
+        link: `/clients/${c.id}`,
+      })
+    } else if (!b.paid) {
+      const due = paymentDueDate(c.paymentTerms, b.ym)
+      if (due) {
+        items.push({
+          id: `due-${b.clientId}-${b.ym}`,
+          date: due,
+          kind: 'payDue',
+          title: `입금 예정 · ${c.name}`,
+          sub: `${formatYmShort(b.ym)} ${won(amount)} · ${c.paymentTerms}`,
+          link: `/clients/${c.id}`,
+          overdue: due < today,
+        })
+      }
+    }
+  }
+
+  for (const c of clients) {
+    if (c.endDate) {
+      items.push({
+        id: `end-${c.id}`,
+        date: c.endDate,
+        kind: 'contractEnd',
+        title: `계약 종료 · ${c.name}`,
+        sub: '연장 여부·최종 정산 확인',
+        link: `/clients/${c.id}`,
+      })
+    }
+  }
+
+  for (const e of events) {
+    items.push({ id: `ev-${e.id}`, date: e.date, kind: 'custom', title: e.title, sub: e.memo, event: e })
+  }
+
+  return items.sort((a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind))
+}
+
+/** 입금 예정일이 지난 미입금 건 */
+export const overduePayments = (feed: FeedItem[]) => feed.filter((f) => f.kind === 'payDue' && f.overdue)

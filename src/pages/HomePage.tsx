@@ -9,7 +9,8 @@ import MonthlyChecklist from '../features/home/MonthlyChecklist'
 import SummaryCard from '../features/home/SummaryCard'
 import styles from '../features/home/home.module.css'
 import { monthTotals, unissuedInvoices } from '../lib/billing'
-import { addMonths, formatLongToday, formatYM, toYM } from '../lib/dates'
+import { buildFeed, overduePayments } from '../lib/calendarFeed'
+import { addMonths, formatLongToday, formatYM, toYM, toYMD } from '../lib/dates'
 import { getMonthlyInvoiceEvent } from '../lib/taxCalendar'
 
 /** UI-01 홈: 인사말 · 알림 배너 · 월 선택 · 요약 카드 · 월간 체크리스트 */
@@ -27,12 +28,18 @@ export default function HomePage() {
   const extraAlerts = useMemo<ExtraAlert[]>(() => {
     const deadline = getMonthlyInvoiceEvent(today.getFullYear(), today.getMonth() + 1).date
     const prevYm = addMonths(thisMonth, -1)
-    return unissuedInvoices(billings, clients, prevYm).map(({ client }) => ({
+    const unissued = unissuedInvoices(billings, clients, prevYm).map(({ client }) => ({
       id: `unissued-${client.id}-${prevYm}`,
       title: `세금계산서 미발행 · ${client.name}`,
       sub: `${formatYM(prevYm)} 공급분 · 발행 후 거래처 청구에서 체크`,
       date: deadline,
     }))
+    // 입금 예정일이 지났는데 입금 확인이 안 된 건 (6단계)
+    const todayYmd = toYMD(today)
+    const overdue = overduePayments(buildFeed({ years: [], clients, billings, events: [], today: todayYmd })).map(
+      (f) => ({ id: f.id, title: f.title.replace('입금 예정', '입금 지연'), sub: f.sub ?? '', date: f.date }),
+    )
+    return [...overdue, ...unissued]
   }, [billings, clients, thisMonth, today])
 
   return (

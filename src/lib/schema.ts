@@ -143,6 +143,7 @@ export const paths = {
   monthlyTasks: (uid: string) => `users/${uid}/monthlyTasks`,
   meta: (uid: string) => `users/${uid}/meta`,
   settings: (uid: string) => `users/${uid}/meta/settings`,
+  startChecklist: (uid: string) => `users/${uid}/meta/startChecklist`,
   monthlyTask: (uid: string, ym: YearMonth) => `users/${uid}/monthlyTasks/${ym}`,
   clients: (uid: string) => `users/${uid}/clients`,
   billings: (uid: string) => `users/${uid}/billings`,

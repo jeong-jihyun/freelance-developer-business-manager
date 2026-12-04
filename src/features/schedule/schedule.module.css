@@ -1,0 +1,282 @@
+/* ---------- 달력 ---------- */
+.calHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.calTitle {
+  margin: 0;
+  font: var(--font-section);
+  color: var(--color-brand-900);
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.weekdays {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.sun {
+  color: var(--color-danger);
+}
+
+.sat {
+  color: var(--color-brand-600);
+}
+
+.grid {
+  gap: 2px;
+}
+
+.cell {
+  position: relative;
+  min-height: 48px;
+  padding: 6px 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell:hover {
+  background: #f4f6fb;
+}
+
+.outside {
+  color: #c2c8d4;
+}
+
+.dayNum {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.today .dayNum {
+  box-shadow: inset 0 0 0 2px var(--color-brand-600);
+  color: var(--color-brand-600);
+}
+
+.selected .dayNum {
+  background: var(--color-brand-600);
+  color: #fff;
+  box-shadow: none;
+}
+
+.dots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* 일정 종류 색 (목록에는 항상 글자 라벨을 함께 표시 — 색만으로 구분하지 않음) */
+.k-tax {
+  background: var(--color-warning);
+}
+.k-invoice {
+  background: var(--color-brand-600);
+}
+.k-payDue {
+  background: #0e8fb3;
+}
+.k-paid {
+  background: var(--color-success);
+}
+.k-contractEnd {
+  background: #8a93a5;
+}
+.k-custom {
+  background: #7b61ff;
+}
+.k-overdue {
+  background: var(--color-danger);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: var(--space-3);
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---------- 일정 목록 ---------- */
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-top: 1px solid #f0f2f6;
+}
+
+.item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.bar {
+  flex: none;
+  width: 4px;
+  align-self: stretch;
+  border-radius: 4px;
+}
+
+.itemMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemKind {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.itemTitle {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.itemTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.itemSub {
+  font: var(--font-caption);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.itemAside {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.linkBtn {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-brand-600);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.linkBtnDanger {
+  color: var(--color-danger);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-2) 0;
+  font-size: 13.5px;
+  color: var(--color-muted);
+}
+
+.dateHead {
+  margin: var(--space-3) 0 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--color-brand-900);
+}
+
+.dateHead:first-child {
+  margin-top: 0;
+}
+
+/* ---------- 폼 ---------- */
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space-3);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border: 1px solid #d5dbe6;
+  border-radius: var(--radius-input);
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+  outline: none;
+}
+
+.textarea:focus {
+  border-color: var(--color-brand-600);
+  box-shadow: 0 0 0 3px rgba(69, 104, 232, 0.12);
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
