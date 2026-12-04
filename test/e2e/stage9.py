@@ -110,12 +110,20 @@ with sync_playwright() as p:
     last = pg.evaluate("localStorage.getItem('devbiz-notify-last')")
     assert last == today.isoformat(), last; step('앱 열 때 하루 한 번 알림')
 
-    # 계정 탈퇴
-    settings()
+    # 계정 탈퇴 (PC: 팝업 본인 확인) — 더보기의 링크로 이동, 데이터가 남지 않는지 확인
+    nav('거래처'); pg.locator('a[href="/clients/new"]').first.click()
+    pg.get_by_label('업체명 *').fill('탈퇴테스트'); pg.get_by_role('button', name='거래처 추가').click(); pg.wait_for_timeout(300)
+    count = lambda: pg.evaluate("[...window.__mockStore.keys()].filter(k => k.startsWith('users/demo-user')).length")
+    assert count() > 0
+    nav('더보기'); pg.get_by_role('link', name='계정 탈퇴·데이터 삭제').click(); pg.wait_for_timeout(600)
     pg.get_by_role('button', name='계정 탈퇴').click()
     dlg = pg.get_by_role('alertdialog', name='계정 탈퇴 확인')
-    dlg.get_by_label("확인을 위해 '탈퇴'를 입력해 주세요").fill('탈퇴')
+    expect(dlg.get_by_role('button', name='탈퇴하기')).to_be_disabled()
+    expect(dlg.get_by_text("'탈퇴' 두 글자를 입력하면")).to_be_visible()
+    dlg.get_by_label("확인을 위해 '탈퇴'를 입력해 주세요").fill(' 탈퇴 ')
+    expect(dlg.get_by_text('확인되었습니다.')).to_be_visible()
     dlg.get_by_role('button', name='탈퇴하기').click()
-    expect(pg.get_by_role('button', name='Google로 계속하기')).to_be_visible(); step('계정 탈퇴 → 로그인 화면')
+    expect(pg.get_by_role('button', name='Google로 계속하기')).to_be_visible()
+    assert count() == 0, count(); step('계정 탈퇴 → 데이터 0건·로그인 화면')
     print('scrollWidth', pg.evaluate('document.documentElement.scrollWidth'), 'errors', errs)
     b.close()

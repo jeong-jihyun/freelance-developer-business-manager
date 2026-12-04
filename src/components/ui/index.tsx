@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import styles from './ui.module.css'
 
@@ -63,20 +64,32 @@ export function ListItem({
   title,
   sub,
   aside,
+  to,
 }: {
   title: ReactNode
   sub?: ReactNode
   aside?: ReactNode
+  /** 지정하면 줄 전체가 링크가 됩니다 */
+  to?: string
 }) {
-  return (
-    <li className={styles.listItem}>
+  const body = (
+    <>
       <div className={styles.itemMain}>
         <div className={styles.itemTitle}>{title}</div>
         {sub && <div className={styles.itemSub}>{sub}</div>}
       </div>
       {aside}
-    </li>
+    </>
   )
+  if (to)
+    return (
+      <li className={`${styles.listItem} ${styles.listItemLinked}`}>
+        <Link to={to} className={styles.itemLink}>
+          {body}
+        </Link>
+      </li>
+    )
+  return <li className={styles.listItem}>{body}</li>
 }
 
 /** 카드 묶음: 넓은 화면(600px 이상)에서 2열로 배치 */
