@@ -244,3 +244,139 @@
     padding-right: max(var(--space-8), calc((100% - 1120px) / 2));
   }
 }
+
+/* ---------- 상단 바 알림 ---------- */
+.alertsBox {
+  position: relative;
+  margin-left: auto;
+}
+
+.alertsBox .iconButton {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  border: 2px solid var(--color-surface);
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+}
+
+.alertsPanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: -6px;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(70vh, 480px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  overflow: hidden;
+}
+
+.alertsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-brand-900);
+}
+
+.alertsHead span {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.alertsEmpty {
+  margin: 0;
+  padding: 24px 16px;
+  font-size: 14px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.alertsList {
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.alertsList li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f2f6;
+}
+
+.alertsList li:last-child {
+  border-bottom: 0;
+}
+
+.alertsList b {
+  display: block;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.alertsList small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.dday {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.ddaySoon {
+  background: var(--color-warning-bg);
+  color: #8a5300;
+}
+
+.ddayLate {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.alertsFoot {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.alertsFoot a {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-brand-600);
+  text-decoration: none;
+}

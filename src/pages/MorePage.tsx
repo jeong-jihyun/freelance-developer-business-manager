@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { CalculatorIcon, ChevronRightIcon, MailIcon, SettingsIcon } from '../components/icons'
 import { Card, CardGrid, List, ListItem, PageHeader, StatusChip } from '../components/ui'
 import { Button } from '../components/ui/form'
@@ -49,25 +48,9 @@ export default function MorePage() {
           />
         </List>
         {!confirmSignOut ? (
-          <>
-            <Button variant="secondary" block onClick={() => setConfirmSignOut(true)} style={{ marginTop: 12 }}>
-              로그아웃
-            </Button>
-            <Link
-              to="/more/settings#delete"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                minHeight: 44,
-                marginTop: 4,
-                fontSize: 13.5,
-                color: 'var(--color-muted)',
-              }}
-            >
-              계정 탈퇴·데이터 삭제
-            </Link>
-          </>
+          <Button variant="secondary" block onClick={() => setConfirmSignOut(true)} style={{ marginTop: 12 }}>
+            로그아웃
+          </Button>
         ) : (
           <div style={{ marginTop: 12 }}>
             <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--color-muted)' }}>
