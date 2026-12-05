@@ -1,5 +1,4 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import AlertsButton from './AlertsButton'
 import { TABS } from './navigation'
 import styles from './AppShell.module.css'
 
@@ -46,10 +45,9 @@ export default function AppShell() {
       </nav>
 
       <div className={styles.body}>
-        {/* 폰: 상단 바에 앱 로고(화면 이름은 본문 제목으로) / 넓은 화면: 왼쪽 메뉴에 로고가 있어 상단 바 숨김 */}
+        {/* 폰: 상단 바에 앱 로고만(화면 이름은 본문 제목으로) / 넓은 화면: 왼쪽 메뉴에 로고가 있어 상단 바 숨김 */}
         <header className={styles.appbar}>
           <Brand />
-          <AlertsButton />
         </header>
 
         <main id="main" className={styles.main} tabIndex={-1}>

@@ -271,7 +271,7 @@ export default function SettingsPage() {
             ))}
           </div>
           <p className={ledgerStyles.note}>
-            일정 알림은 앱 안(홈 배너·상단 종)에서만 보여 줍니다. 폰 푸시 알림은 제공하지 않습니다.
+            일정 알림은 홈 화면 배너에서만 보여 줍니다. 폰 푸시 알림은 제공하지 않습니다.
           </p>
         </Card>
 
