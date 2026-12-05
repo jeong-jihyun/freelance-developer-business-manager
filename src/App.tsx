@@ -4,7 +4,6 @@ import ClientDetail from './features/clients/ClientDetail'
 import ClientForm from './features/clients/ClientForm'
 import { ClientsProvider } from './features/clients/ClientsContext'
 import ClientsLayout, { ClientsIndexPane } from './features/clients/ClientsLayout'
-import DailyNotifier from './features/home/DailyNotifier'
 import HomePage from './pages/HomePage'
 import CardImportPage from './pages/CardImportPage'
 import LedgerPage from './pages/LedgerPage'
@@ -17,7 +16,6 @@ import SchedulePage from './pages/SchedulePage'
 export default function App() {
   return (
     <ClientsProvider>
-    <DailyNotifier />
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />

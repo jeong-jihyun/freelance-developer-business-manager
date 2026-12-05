@@ -18,7 +18,7 @@ export const normalizeAlertDays = (n: unknown) =>
   (ALERT_DAY_OPTIONS as readonly number[]).includes(n as number) ? (n as number) : DEFAULT_ALERT_DAYS
 
 /**
- * 홈 배너·폰 알림 공통 알림 목록 (FR-010)
+ * 홈 배너·상단 종 공통 알림 목록 (FR-010)
  * 입금 지연 · 메일 마감(지남 + 범위 이내) · 지난달 세금계산서 미발행 · 세무 일정(범위 이내)
  */
 export function useAlerts(uid: string, today: Date) {
