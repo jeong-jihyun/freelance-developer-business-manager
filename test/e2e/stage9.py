@@ -5,9 +5,7 @@ def step(n): print('✓', n)
 today = datetime.date.today()
 
 with sync_playwright() as p:
-    # 알림 권한은 새 headless 모드(channel=chromium)에서만 허용됨
-    b = p.chromium.launch(channel='chromium'); ctx = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True)
-    ctx.grant_permissions(['notifications'], origin=B)
+    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True)
     pg = ctx.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     nav = lambda name: pg.get_by_role('navigation').get_by_role('link', name=name, exact=True).click()
@@ -39,15 +37,8 @@ with sync_playwright() as p:
     pg.get_by_role('radio', name='7일 전부터').click(); toast('7일 전부터 보여 줍니다')
     nav('홈'); pg.wait_for_timeout(300)
     expect(pg.locator('section[aria-label="다가오는 세무 일정"]').get_by_text('7일 이내')).to_be_visible(); step('홈 배너 범위 7일')
-
-    # 폰 알림
     settings()
-    pg.get_by_role('button', name='폰 알림 켜기').click(); toast('폰 알림을 켰습니다')
-    card = pg.locator('section[aria-label="알림"]')
-    expect(card.get_by_text('켜짐', exact=True)).to_be_visible(); step('폰 알림 켜기 (권한 허용)')
-    pg.get_by_role('button', name='테스트 알림').click(); pg.wait_for_timeout(500)
-    sw = pg.evaluate("navigator.serviceWorker.getRegistration().then(r => !!r)")
-    assert sw, 'service worker'; step('서비스 워커 등록·테스트 알림')
+    expect(pg.get_by_role('button', name='폰 알림 켜기')).to_have_count(0); step('폰 알림 기능 없음')
 
     # 백업
     with pg.expect_download() as dl:
@@ -104,11 +95,6 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/devbiz-s9-phone.png', full_page=True)
     settings(); pg.screenshot(path='/tmp/devbiz-s9-settings.png', full_page=True)
 
-    # 앱을 열 때 하루 한 번 알림 (새로고침 → 7일 이내 세무 일정)
-    pg.evaluate("localStorage.removeItem('devbiz-notify-last')")
-    pg.goto(B + '/'); pg.wait_for_timeout(3500)
-    last = pg.evaluate("localStorage.getItem('devbiz-notify-last')")
-    assert last == today.isoformat(), last; step('앱 열 때 하루 한 번 알림')
 
     # 계정 탈퇴 (PC: 팝업 본인 확인) — 더보기의 링크로 이동, 데이터가 남지 않는지 확인
     nav('거래처'); pg.locator('a[href="/clients/new"]').first.click()

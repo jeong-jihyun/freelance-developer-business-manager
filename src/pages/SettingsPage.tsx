@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRightIcon } from '../components/icons'
-import { Card, CardGrid, PageHeader, StatusChip } from '../components/ui'
+import { Card, CardGrid, PageHeader } from '../components/ui'
 import { Button, ConfirmField, TextField } from '../components/ui/form'
 import { sameWord } from '../lib/confirmWord'
 import { useToast } from '../components/ui/Toast'
@@ -25,14 +25,6 @@ import {
 import { describeFirebaseError, useDocData } from '../lib/db'
 import { getDb } from '../lib/firebase'
 import { downloadText } from '../lib/ledger'
-import {
-  disableNotify,
-  enableNotify,
-  isNotifyEnabled,
-  notifyPermission,
-  notifySupport,
-  sendTestNotify,
-} from '../lib/notify'
 import { BUSINESS_NAME_MAX, BUSINESS_TYPE_LABEL, saveProfile, validateProfile, type ProfileInput } from '../lib/profile'
 import { paths, type BusinessType, type UserProfile, type UserSettings } from '../lib/schema'
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
@@ -119,8 +111,6 @@ export default function SettingsPage() {
   const settings = useDocData<UserSettings>(uid ? paths.settings(uid) : null)
   const alertDays = normalizeAlertDays(settings.data?.alertDays)
 
-  const [notifyOn, setNotifyOn] = useState(() => isNotifyEnabled())
-  const support = notifySupport()
 
   const [exporting, setExporting] = useState(false)
   const [parsed, setParsed] = useState<(ParsedBackup & { name: string }) | null>(null)
@@ -155,7 +145,6 @@ export default function SettingsPage() {
   async function finishAfterReauth() {
     setDangerBusy(true)
     try {
-      disableNotify()
       await completeDeleteAccount(async () => {
         await deleteAllData(uid, true)
       })
@@ -174,24 +163,6 @@ export default function SettingsPage() {
       toast.show(`홈 알림을 ${n}일 전부터 보여 줍니다.`)
     } catch (e) {
       toast.show(describeFirebaseError(e), 'error')
-    }
-  }
-
-  async function toggleNotify() {
-    if (notifyOn) {
-      disableNotify()
-      setNotifyOn(false)
-      toast.show('이 기기의 폰 알림을 껐습니다.')
-      return
-    }
-    const p = await enableNotify()
-    if (p === 'granted') {
-      setNotifyOn(true)
-      toast.show('폰 알림을 켰습니다. 앱을 열 때 하루 한 번 알려 드립니다.', 'success')
-    } else if (p === 'denied') {
-      toast.show('알림이 차단되어 있습니다. 브라우저(또는 폰) 설정에서 이 사이트의 알림을 허용해 주세요.', 'error')
-    } else {
-      toast.show('이 기기에서는 폰 알림을 쓸 수 없습니다. 홈 배너로 알려 드립니다.', 'error')
     }
   }
 
@@ -253,8 +224,7 @@ export default function SettingsPage() {
         setDanger(null)
         setDangerText('')
       } else {
-        disableNotify()
-        // 완료되면 로그아웃 상태가 되어 로그인 화면으로 이동. 폰은 Google 본인 확인으로 이동했다가 돌아옴
+          // 완료되면 로그아웃 상태가 되어 로그인 화면으로 이동. 폰은 Google 본인 확인으로 이동했다가 돌아옴
         await deleteAccount(async () => {
           await deleteAllData(uid, true)
         })
@@ -265,18 +235,6 @@ export default function SettingsPage() {
       setDangerBusy(false)
     }
   }
-
-  const permission = notifyPermission()
-  const notifyStatus =
-    support === 'ios-browser'
-      ? '아이폰은 Safari 공유 메뉴 → "홈 화면에 추가"로 설치한 앱에서만 알림을 받을 수 있습니다.'
-      : support === 'unsupported'
-        ? '이 브라우저는 알림을 지원하지 않습니다. 홈 배너로 알려 드립니다.'
-        : permission === 'denied'
-          ? '알림이 차단되어 있습니다. 브라우저(또는 폰) 설정에서 이 사이트의 알림을 허용해 주세요.'
-          : notifyOn
-            ? '켜짐 · 앱을 열 때 하루 한 번, 지난 일정과 7일 이내 일정을 최대 3건 알려 드립니다.'
-            : '꺼짐 · 켜면 앱을 열 때 하루 한 번 임박한 일정을 알려 드립니다.'
 
   const dangerWord = danger === 'account' ? '탈퇴' : '삭제'
 
@@ -312,24 +270,9 @@ export default function SettingsPage() {
               </button>
             ))}
           </div>
-          <div className={styles.kv} style={{ borderBottom: 0 }}>
-            <span>
-              폰 알림 (이 기기)
-              <span className={styles.kvSub}>{notifyStatus}</span>
-            </span>
-            <StatusChip tone={notifyOn ? 'success' : 'neutral'}>{notifyOn ? '켜짐' : '꺼짐'}</StatusChip>
-          </div>
-          {support === 'supported' && permission !== 'denied' && (
-            <div className={ledgerStyles.addRow} style={{ marginTop: 8 }}>
-              <Button variant={notifyOn ? 'ghost' : 'primary'} onClick={() => void toggleNotify()}>
-                {notifyOn ? '폰 알림 끄기' : '폰 알림 켜기'}
-              </Button>
-              <Button variant="secondary" disabled={!notifyOn} onClick={() => void sendTestNotify().catch(() => undefined)}>
-                테스트 알림
-              </Button>
-            </div>
-          )}
-          <p className={ledgerStyles.note}>앱을 열지 않은 날에는 폰 알림이 오지 않습니다.</p>
+          <p className={ledgerStyles.note}>
+            일정 알림은 앱 안(홈 배너·상단 종)에서만 보여 줍니다. 폰 푸시 알림은 제공하지 않습니다.
+          </p>
         </Card>
 
         <Card title="백업·복원">
