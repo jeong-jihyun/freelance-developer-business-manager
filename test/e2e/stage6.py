@@ -28,7 +28,7 @@ with sync_playwright() as p:
         expect(up.get_by_text('세금계산서 발급 기한').first).to_be_visible(); step('세금계산서 기한 표시')
     # 날짜 선택 + 일정 추가
     target = today.replace(day=20) if today.day != 20 else today.replace(day=21)
-    pg.get_by_role('gridcell', name=re.compile(f'^{target.month}월 {target.day}일')).first.click()
+    pg.get_by_role('button', name=re.compile(f'^{target.day} \({target.month}월 {target.day}일')).first.click()
     pg.get_by_role('button', name='+ 이 날에 일정 추가').click()
     pg.get_by_role('button', name='일정 추가').click()
     expect(pg.get_by_text('일정 제목을 입력해 주세요.')).to_be_visible(); step('제목 필수 검증')
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='일정 추가').click(); pg.wait_for_timeout(300)
     day = pg.locator(f'section[aria-label^="{target.month:02d}.{target.day:02d}"]')
     expect(day.get_by_text('산출물 검수 미팅')).to_be_visible(); step('내 일정 추가')
-    expect(pg.get_by_role('gridcell', name=re.compile(f'^{target.month}월 {target.day}일, 일정 1개'))).to_have_count(1); step('달력 점·개수')
+    expect(pg.get_by_role('button', name=re.compile(f'^{target.day} \({target.month}월 {target.day}일, 일정 1개'))).to_have_count(1); step('달력 점·개수')
     day.get_by_role('button', name='수정').click()
     pg.get_by_label('일정 제목 *').fill('최종 검수 미팅'); pg.get_by_role('button', name='저장').click(); pg.wait_for_timeout(300)
     expect(day.get_by_text('최종 검수 미팅')).to_be_visible(); step('내 일정 수정')

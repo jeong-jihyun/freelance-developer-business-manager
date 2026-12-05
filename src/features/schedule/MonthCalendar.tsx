@@ -52,7 +52,7 @@ export default function MonthCalendar({ ym, today, selected, byDate, onSelect, o
         ))}
       </div>
 
-      <div className={styles.grid} role="grid" aria-label={`${formatYM(ym)} 달력`}>
+      <div className={styles.grid} role="group" aria-label={`${formatYM(ym)} 달력`}>
         {cells.map((d) => {
           const key = toYMD(d)
           const items = byDate.get(key) ?? []
@@ -71,10 +71,8 @@ export default function MonthCalendar({ ym, today, selected, byDate, onSelect, o
             <button
               key={key}
               type="button"
-              role="gridcell"
               className={cls}
-              aria-selected={key === selected}
-              aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일${items.length ? `, 일정 ${items.length}개` : ''}${key === today ? ', 오늘' : ''}`}
+              aria-pressed={key === selected}
               onClick={() => onSelect(key)}
             >
               <span
@@ -82,6 +80,10 @@ export default function MonthCalendar({ ym, today, selected, byDate, onSelect, o
                 style={!outside && key !== selected ? { color: dow === 0 ? 'var(--color-danger)' : undefined } : undefined}
               >
                 {d.getDate()}
+              </span>
+              {/* 화면에 보이는 숫자로 시작하는 이름 (음성 안내: "29 (11월 29일, 일정 1개, 오늘)") */}
+              <span className="sr-only">
+                {` (${d.getMonth() + 1}월 ${d.getDate()}일${items.length ? `, 일정 ${items.length}개` : ''}${key === today ? ', 오늘' : ''})`}
               </span>
               <span className={styles.dots} aria-hidden="true">
                 {kinds.map((k) => (

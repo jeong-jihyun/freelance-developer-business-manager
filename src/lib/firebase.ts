@@ -1,4 +1,5 @@
 import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
+import { ReCaptchaEnterpriseProvider, initializeAppCheck } from 'firebase/app-check'
 import { getAuth, type Auth } from 'firebase/auth'
 import {
   initializeFirestore,
@@ -18,7 +19,7 @@ import {
  */
 export const AUTH_PROXY_HOSTS = ['devbiz-manager.vercel.app', 'devbiz-manager-preview.vercel.app']
 
-const host = typeof window !== 'undefined' ? window.location.hostname : ''
+const host = typeof window !== 'undefined' ? (window.location?.hostname ?? '') : ''
 
 const config: FirebaseOptions = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -55,9 +56,32 @@ let auth: Auth | null = null
 let db: Firestore | null = null
 
 /** 설정이 없으면 null을 반환해, 키 없이도 앱 셸은 동작하도록 합니다. */
+/**
+ * App Check (reCAPTCHA Enterprise): 이 앱에서 온 요청만 Firestore·AI 를 쓰도록 확인합니다.
+ * VITE_APPCHECK_SITE_KEY 가 있을 때만 켜집니다. 사용자에게는 보이지 않습니다(문제 풀기 없음).
+ * 콘솔에서 '적용(enforce)'을 켜기 전까지는 모니터링만 되므로 키를 넣어도 기존 사용에 영향이 없습니다.
+ */
+const APPCHECK_SITE_KEY = import.meta.env.VITE_APPCHECK_SITE_KEY
+export const isAppCheckEnabled = !!APPCHECK_SITE_KEY
+
 export function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseConfigured) return null
-  if (!app) app = initializeApp(config)
+  if (!app) {
+    app = initializeApp(config)
+    if (APPCHECK_SITE_KEY) {
+      // 로컬 개발: 디버그 토큰 사용 (콘솔 App Check > 디버그 토큰 관리에 등록)
+      if (import.meta.env.DEV)
+        (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true
+      try {
+        initializeAppCheck(app, {
+          provider: new ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY),
+          isTokenAutoRefreshEnabled: true,
+        })
+      } catch (e) {
+        console.warn('App Check 초기화 실패', e)
+      }
+    }
+  }
   return app
 }
 

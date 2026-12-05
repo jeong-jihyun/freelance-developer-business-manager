@@ -46,15 +46,16 @@ export default function AlertsButton() {
       <button
         type="button"
         className={styles.iconButton}
-        aria-label={urgent ? `알림 ${urgent}건 (7일 이내·지난 일정)` : '알림'}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
       >
-        <BellIcon />
+        <BellIcon aria-hidden="true" />
+        <span className="sr-only">알림</span>
         {urgent > 0 && (
-          <span className={styles.badge} aria-hidden="true">
+          <span className={styles.badge}>
             {urgent > 9 ? '9+' : urgent}
+            <span className="sr-only">건 (7일 이내·지난 일정)</span>
           </span>
         )}
       </button>

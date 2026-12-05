@@ -14,6 +14,7 @@ export default mergeConfig(
     resolve: {
       alias: [
         { find: /^firebase\/app$/, replacement: mock('firebase-app.ts') },
+        { find: /^firebase\/app-check$/, replacement: mock('firebase-app-check.ts') },
         { find: /^firebase\/auth$/, replacement: mock('firebase-auth.ts') },
         { find: /^firebase\/firestore$/, replacement: mock('firebase-firestore.ts') },
         { find: /^firebase\/ai$/, replacement: mock('firebase-ai.ts') },
